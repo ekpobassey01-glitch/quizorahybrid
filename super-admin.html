@@ -19,6 +19,14 @@ button{background:linear-gradient(135deg,#ffe082,#d4af37,#9a7200);color:#211600;
 <div class="card"><h2 id="welcome"></h2><div class="row"><button onclick="loadAll()">Refresh</button><button class="dark" onclick="logout()">Logout</button></div>
 <button id="backBtn" class="green hidden" onclick="backToAdmin()">Back to Super Admin</button><p id="msg2"></p></div>
 
+<div class="card"><h2 class="gold">👁 View As Any User</h2>
+<p class="small">Select institution, then role (VC, Dean, HOD, Lecturer, Teacher, Student...), then person.</p>
+<label>1. Institution</label><select id="viewInst" onchange="fillViewRoles()"></select>
+<label>2. Role</label><select id="viewRole" onchange="fillViewUsers()"></select>
+<label>3. Person</label><select id="viewUser"></select>
+<button class="green" onclick="viewAs()">View As Selected User</button>
+<p id="viewMsg" class="small"></p></div>
+
 <div class="card"><h2 class="gold" id="calTitle"></h2><div id="calendar" class="cal"></div><p class="small">Gold = today. Red outline = subscription expiry day.</p></div>
 <div class="card"><h2>Overview</h2><div id="stats" class="grid"></div><button onclick="exportCSV()">Export Institutions CSV</button></div>
 
@@ -27,6 +35,7 @@ button{background:linear-gradient(135deg,#ffe082,#d4af37,#9a7200);color:#211600;
 
 <div class="card"><h2>Create Institution Manually</h2><input id="mSchool" placeholder="Institution name"><input id="mAdmin" placeholder="Admin name">
 <input id="mEmail" placeholder="Admin email"><input id="mPhone" placeholder="Phone"><input id="mPass" placeholder="Admin password">
+<select id="mType"><option value="school">School</option><option value="college">College</option><option value="university">University</option><option value="cbt_centre">CBT Centre</option></select>
 <select id="mLimit"><option>500</option><option selected>1000</option><option>1500</option><option>2000</option><option>3000</option></select>
 <select id="mYears"><option value="1">1 Year</option><option value="2">2 Years</option><option value="3">3 Years</option></select>
 <button class="green" onclick="createSchool()">Create Institution</button></div>
@@ -47,13 +56,14 @@ button{background:linear-gradient(135deg,#ffe082,#d4af37,#9a7200);color:#211600;
 const API="https://quizorahybrid-api.ekpobassey01.workers.dev";
 let token=localStorage.getItem("qh_token")||"",DATA=null;
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const roleName=r=>({super_admin:"Super Admin",institution_admin:"Institution Admin",proprietor:"Proprietor",principal:"Principal",provost:"Provost",vc:"Vice Chancellor",dean:"Dean",hod:"HOD",exam_officer:"Exam Officer",teacher:"Teacher",lecturer:"Lecturer",invigilator:"Invigilator",student:"Student",candidate:"Candidate",parent:"Parent"}[r]||r);
 setInterval(()=>$("clock").textContent=new Date().toLocaleString("en-NG",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit",second:"2-digit"}),1000);
 async function api(p,m="GET",b){const r=await fetch(API+p,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:b?JSON.stringify(b):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Failed");return d}
 async function login(){try{const d=await api("/auth/login","POST",{email:$("email").value.trim(),password:$("password").value});if(d.user.role!=="super_admin")throw Error("Not Super Admin");
 token=d.token;localStorage.setItem("qh_token",token);localStorage.setItem("qh_name",d.user.fullName);show();loadAll()}catch(e){$("msg").textContent=e.message}}
 function show(){$("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");$("welcome").textContent="Welcome, "+(localStorage.getItem("qh_name")||"Super Admin");
 if(localStorage.getItem("qh_super_token"))$("backBtn").classList.remove("hidden")}
-function logout(){localStorage.removeItem("qh_token");localStorage.removeItem("qh_super_token");location.reload()}
+function logout(){localStorage.removeItem("qh_token");localStorage.removeItem("qh_super_token");localStorage.removeItem("qh_user");location.reload()}
 function backToAdmin(){token=localStorage.getItem("qh_super_token");localStorage.setItem("qh_token",token);localStorage.removeItem("qh_super_token");location.reload()}
 
 async function loadAll(){try{DATA=await api("/admin/overview");const s=DATA.stats;
@@ -64,7 +74,28 @@ $("pins").innerHTML="<h3>All PINs</h3>"+DATA.pins.map(p=>`<div class="item"><b>$
 $("payments").innerHTML=DATA.payments.map(p=>`<div class="item"><b>₦${Number(p.amount).toLocaleString()}</b> ${esc(p.institution_name||"")}<br><span class="small">${esc(p.reference||"")} ${new Date(p.created_at).toLocaleString()}</span></div>`).join("")||"No payment yet";
 $("anns").innerHTML=DATA.announcements.map(a=>`<div class="item"><b>${esc(a.title)}</b><br>${esc(a.message)}</div>`).join("");
 $("logs").innerHTML=DATA.recentActivity.map(a=>`<div class="item"><b>${esc(a.action)}</b> ${esc(a.details||"")}<br><span class="small">${new Date(a.created_at).toLocaleString()}</span></div>`).join("");
-renderSchools();calendar()}catch(e){$("msg2").textContent=e.message}}
+renderSchools();calendar();fillViewInst()}catch(e){$("msg2").textContent=e.message}}
+
+/* ===== VIEW AS SELECTOR ===== */
+function fillViewInst(){
+ if(!DATA||!DATA.institutions.length){$("viewInst").innerHTML="<option value=''>No institution yet</option>";$("viewRole").innerHTML="";$("viewUser").innerHTML="";return}
+ if(!DATA.users){$("viewMsg").textContent="Worker not updated yet: /admin/overview must return users list."}
+ $("viewInst").innerHTML=DATA.institutions.map(i=>`<option value="${i.id}">${esc(i.name)} (${esc(i.type||"school")})</option>`).join("");
+ fillViewRoles()}
+function fillViewRoles(){
+ const us=(DATA.users||[]).filter(u=>u.institution_id===$("viewInst").value);
+ const order=["vc","provost","proprietor","principal","institution_admin","dean","hod","exam_officer","lecturer","teacher","invigilator","student","candidate","parent"];
+ const roles=[...new Set(us.map(u=>u.role))].sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+ $("viewRole").innerHTML=roles.length?roles.map(r=>`<option value="${r}">${roleName(r)} (${us.filter(u=>u.role===r).length})</option>`).join(""):"<option value=''>No users yet in this institution</option>";
+ fillViewUsers()}
+function fillViewUsers(){
+ const us=(DATA.users||[]).filter(u=>u.institution_id===$("viewInst").value&&u.role===$("viewRole").value);
+ $("viewUser").innerHTML=us.length?us.map(u=>`<option value="${u.id}">${esc(u.full_name)} - ${esc(u.email)} (${esc(u.status)})</option>`).join(""):"<option value=''>Create a user in this role first</option>";
+ $("viewMsg").textContent=us.length?us.length+" person(s) available in this role.":"No person in this role yet. Create Lecturer/HOD/Dean/Student from institution dashboard first."}
+async function viewAs(){
+ const id=$("viewUser").value;if(!id)return alert("No user selected. Create that role first.");
+ const u=(DATA.users||[]).find(x=>x.id===id);
+ switchUser(id,u.full_name+" ("+roleName(u.role)+", "+(u.institution_name||"")+")")}
 
 function calendar(){const n=new Date(),y=n.getFullYear(),m=n.getMonth();$("calTitle").textContent=n.toLocaleString("en-NG",{month:"long",year:"numeric"});
 const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),exps=new Set((DATA?.institutions||[]).map(i=>i.subscription_expiry?new Date(i.subscription_expiry).toDateString():""));
@@ -73,38 +104,39 @@ for(let d=1;d<=days;d++){const dt=new Date(y,m,d);h+=`<div class="${d===n.getDat
 
 function renderSchools(){if(!DATA)return;const q=$("search").value.toLowerCase(),f=$("filter").value;
 const list=DATA.institutions.filter(i=>(!f||i.status===f)&&JSON.stringify(i).toLowerCase().includes(q));
-$("schools").innerHTML=list.map(i=>`<div class="school"><h3 class="gold">${esc(i.name)}</h3><div class="small">${esc(i.email||"")} • ${esc(i.phone||"")}</div>
+$("schools").innerHTML=list.map(i=>`<div class="school"><h3 class="gold">${esc(i.name)}</h3><div class="small">${esc(i.type||"school")} • ${esc(i.email||"")} • ${esc(i.phone||"")}</div>
 <p>Status <b>${esc(i.status)}</b> • Students ${i.student_count}/${i.student_limit||1000} • Teachers ${i.teacher_count}<br>Classes ${i.class_count} • Exams ${i.exam_count} • Attempts ${i.attempt_count}<br>Expiry ${i.subscription_expiry?new Date(i.subscription_expiry).toLocaleDateString():"-"} • Revenue ₦${Number(i.revenue||0).toLocaleString()}</p>
 <button onclick="detail('${i.id}')">View Users / Switch User</button>
 <div class="row"><button onclick="extendSub('${i.id}')">Extend Subscription</button><button onclick="changeLimit('${i.id}')">Change Student Limit</button></div>
 ${i.status==="active"?`<button class="red" onclick="setStatus('${i.id}','suspended')">Suspend</button>`:`<button class="green" onclick="setStatus('${i.id}','active')">Activate</button>`}
-<button class="red" onclick="deleteSchool('${i.id}','${esc(i.name)}')">Delete Institution</button></div>`).join("")||"No institution found"}
+<button class="red" onclick="deleteSchool('${i.id}')">Delete Institution</button></div>`).join("")||"No institution found"}
 
-async function detail(id){const d=await api("/admin/institutions/"+id);$("detail").innerHTML=`<h3 class="gold">${esc(d.institution.name)} Users</h3>`+d.users.map(u=>`<div class="item"><b>${esc(u.full_name)}</b> (${esc(u.role)})<br><span class="small">${esc(u.email)} • ${esc(u.status)}</span>
-<button onclick="switchUser('${u.id}','${esc(u.full_name)}')">Switch to this user</button>
+async function detail(id){const d=await api("/admin/institutions/"+id);$("detail").innerHTML=`<h3 class="gold">${esc(d.institution.name)} Users</h3>`+d.users.map(u=>`<div class="item"><b>${esc(u.full_name)}</b> (${esc(roleName(u.role))})<br><span class="small">${esc(u.email)} • ${esc(u.status)}</span>
+<button onclick="switchUser('${u.id}','${esc(u.full_name)} (${esc(roleName(u.role))})')">Switch to this user</button>
 <div class="row"><button class="dark" onclick="resetPass('${u.id}')">Reset Password</button>
 <button class="dark" onclick="userStatus('${u.id}','${u.status==="active"?"suspended":"active"}')">${u.status==="active"?"Suspend User":"Activate User"}</button></div></div>`).join("");
 $("detail").scrollIntoView({behavior:"smooth"})}
 
-async function switchUser(id,name){if(!confirm("Switch to "+name+"? You can return from Super Admin page."))return;
-const d=await api("/admin/switch/"+id,"POST",{});localStorage.setItem("qh_super_token",token);
+async function switchUser(id,name){if(!confirm("View as "+name+"?"))return;
+try{const d=await api("/admin/switch/"+id,"POST",{});
+localStorage.setItem("qh_super_token",token);
 ["qh_token","token","quizora_token","authToken"].forEach(k=>localStorage.setItem(k,d.token));
 localStorage.setItem("qh_user",JSON.stringify(d.user));localStorage.setItem("user",JSON.stringify(d.user));
-alert("Now acting as "+d.user.fullName+" ("+d.user.role+"). Opening main dashboard. To return, open super-admin.html and tap Back to Super Admin.");
-location.href="index.html"}
+alert("Now viewing as "+d.user.fullName+" ("+roleName(d.user.role)+"). Use golden banner to return.");
+location.href="index.html"}catch(e){alert(e.message)}}
 
 async function genPin(){const d=await api("/admin/pins","POST",{planYears:+$("years").value});$("pinOut").textContent="PIN: "+d.pin;loadAll()}
 async function revokePin(id){if(confirm("Revoke this PIN?")){await api("/admin/pins/"+id+"/revoke","POST",{});loadAll()}}
-async function createSchool(){await api("/admin/institutions","POST",{institutionName:$("mSchool").value,adminName:$("mAdmin").value,email:$("mEmail").value,phone:$("mPhone").value,password:$("mPass").value,studentLimit:+$("mLimit").value,planYears:+$("mYears").value});alert("Institution created");loadAll()}
+async function createSchool(){await api("/admin/institutions","POST",{institutionName:$("mSchool").value,type:$("mType").value,adminName:$("mAdmin").value,email:$("mEmail").value,phone:$("mPhone").value,password:$("mPass").value,studentLimit:+$("mLimit").value,planYears:+$("mYears").value});alert("Institution created");loadAll()}
 async function setStatus(id,status){await api("/admin/institutions/"+id,"PATCH",{status});loadAll()}
 async function extendSub(id){const y=prompt("Extend by how many years? 1, 2 or 3","1");if(y){await api("/admin/institutions/"+id,"PATCH",{extendYears:+y});loadAll()}}
 async function changeLimit(id){const v=prompt("New student limit","2000");if(v){await api("/admin/institutions/"+id,"PATCH",{studentLimit:+v});loadAll()}}
-async function deleteSchool(id,name){if(prompt("Type DELETE to permanently delete "+name)==="DELETE"){await api("/admin/institutions/"+id,"DELETE");loadAll()}}
+async function deleteSchool(id){if(prompt("Type DELETE to permanently delete this institution")==="DELETE"){await api("/admin/institutions/"+id,"DELETE");loadAll()}}
 async function resetPass(id){const p=prompt("New password");if(p){await api("/admin/users/"+id+"/reset-password","POST",{password:p});alert("Password reset")}}
 async function userStatus(id,status){await api("/admin/users/"+id+"/status","POST",{status});loadAll()}
 async function addPayment(){await api("/admin/payments","POST",{institutionId:$("paySchool").value,amount:+$("payAmount").value,reference:$("payRef").value,note:$("payNote").value});loadAll()}
 async function sendAnn(){await api("/admin/announcements","POST",{title:$("annTitle").value,message:$("annMsg").value});loadAll()}
-function exportCSV(){const rows=[["Name","Email","Phone","Status","Students","Limit","Teachers","Expiry","Revenue"],...DATA.institutions.map(i=>[i.name,i.email,i.phone,i.status,i.student_count,i.student_limit,i.teacher_count,i.subscription_expiry,i.revenue])];
+function exportCSV(){const rows=[["Name","Type","Email","Phone","Status","Students","Limit","Teachers","Expiry","Revenue"],...DATA.institutions.map(i=>[i.name,i.type,i.email,i.phone,i.status,i.student_count,i.student_limit,i.teacher_count,i.subscription_expiry,i.revenue])];
 const csv=rows.map(r=>r.map(x=>`"${String(x??"").replaceAll('"','""')}"`).join(",")).join("\n");
 const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="quizora-institutions.csv";a.click()}
 if(token){show();loadAll()}
