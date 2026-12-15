@@ -9,7 +9,7 @@ header{padding:14px 5%;display:flex;justify-content:space-between;align-items:ce
 section{padding:14px 5%}.form{max-width:620px;margin:auto;background:linear-gradient(145deg,#10294f,#071426);border:1px solid #d4af3788;padding:22px;border-radius:18px}
 input,select{width:100%;padding:14px;margin:7px 0;border-radius:10px;border:2px solid #d4af37;font-size:16px}
 .btn{background:linear-gradient(135deg,#ffe082,#d4af37,#9a7200);color:#211600;padding:13px 20px;border-radius:10px;font-weight:900;border:0;margin:7px 4px 0 0;cursor:pointer}
-.btn2{background:#fff}.hidden{display:none}.msg{color:#ffe082;font-weight:700;white-space:pre-wrap}
+.btn:disabled{opacity:.5}.btn2{background:#fff}.hidden{display:none}.msg{color:#ffe082;font-weight:700;white-space:pre-wrap}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:11px;padding:16px 5%}.tile{padding:19px;border-radius:15px;text-align:center;font-weight:900;background:linear-gradient(145deg,#1b3a68,#0a1d38);border:1px solid #ffd95e55}
 footer{text-align:center;padding:22px}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.cal div{padding:8px 1px;background:#fff2;border-radius:8px}.cal .today{background:#d4af37;color:#000;font-weight:900}
 </style></head><body>
@@ -42,13 +42,19 @@ footer{text-align:center;padding:22px}.cal{display:grid;grid-template-columns:re
 <div id="manageBox" class="hidden">
 <h3>Add Class / Department Level</h3><input id="className" placeholder="e.g. JSS1A or 100 Level"><button class="btn" onclick="addClass()">Add Class</button><ul id="classList"></ul>
 <h3>Add Subject / Course</h3><input id="subjectName" placeholder="e.g. Mathematics or CSC101"><button class="btn" onclick="addSubject()">Add Subject</button><ul id="subjectList"></ul>
-<h3>Create User (any role)</h3><input id="newName" placeholder="Full Name"><input id="newEmail" placeholder="Email"><input id="newPassword" type="password" placeholder="Password">
+<h3>Create User (any role)</h3>
+<input id="newName" placeholder="Full Name">
+<input id="newEmail" placeholder="Email" type="email" autocomplete="off">
+<input id="newPassword" type="password" placeholder="Password (6+ characters)">
 <select id="newRole">
 <option value="student">Student</option><option value="candidate">Candidate</option><option value="teacher">Teacher</option><option value="lecturer">Lecturer</option>
 <option value="hod">HOD</option><option value="dean">Dean</option><option value="exam_officer">Exam Officer</option><option value="principal">Principal</option>
 <option value="proprietor">Proprietor</option><option value="provost">Provost</option><option value="vc">Vice Chancellor</option>
+<option value="institution_admin">Institution Admin</option>
 <option value="invigilator">Invigilator</option><option value="parent">Parent</option></select>
-<button class="btn" onclick="addUser()">Create User</button><ul id="userList"></ul></div>
+<button class="btn" id="createUserBtn" onclick="addUser()">Create User</button>
+<p class="msg" id="userMsg"></p>
+<ul id="userList"></ul></div>
 
 <div id="examBox" class="hidden"><h3>Create Exam</h3>
 <input id="examTitle" placeholder="Exam Title"><input id="examDuration" type="number" value="30">
@@ -62,14 +68,14 @@ const API="https://quizorahybrid-api.ekpobassey01.workers.dev",$=i=>document.get
 const roleName=r=>({super_admin:"Super Admin",institution_admin:"Institution Admin",proprietor:"Proprietor",principal:"Principal",provost:"Provost",vc:"Vice Chancellor",dean:"Dean",hod:"HOD",exam_officer:"Exam Officer",teacher:"Teacher",lecturer:"Lecturer",invigilator:"Invigilator",student:"Student",candidate:"Candidate",parent:"Parent"}[r]||r);
 const managers=["institution_admin","proprietor","principal","provost","vc"],academic=["dean","hod","exam_officer"],staff=[...managers,...academic,"teacher","lecturer","invigilator"];
 setInterval(()=>$("clock").textContent=new Date().toLocaleString("en-NG",{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}),1000);
-async function req(p,m="GET",b){const r=await fetch(API+p,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.getItem("qh_token")||"")},body:b?JSON.stringify(b):undefined});return r.json()}
+async function req(p,m="GET",b){const r=await fetch(API+p,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.getItem("qh_token")||"")},body:b?JSON.stringify(b):undefined});const t=await r.text();try{return JSON.parse(t)}catch{return{ok:false,error:"Server error "+r.status+": "+t.slice(0,120)}}}
 function me(){try{return JSON.parse(localStorage.getItem("qh_user"))}catch{return null}}
-async function login(){const d=await req("/auth/login","POST",{email:$("loginEmail").value,password:$("loginPassword").value});
+async function login(){try{const d=await req("/auth/login","POST",{email:$("loginEmail").value.trim().toLowerCase(),password:$("loginPassword").value});
 if(!d.token)return $("loginMsg").textContent=d.error||"Login failed";
 localStorage.setItem("qh_token",d.token);localStorage.setItem("qh_user",JSON.stringify(d.user));
-if(d.user.role==="super_admin")location.href="super-admin.html";else loadDashboard()}
-async function activate(){const d=await req("/activate","POST",{institutionName:$("schoolName").value,type:$("schoolType").value,adminName:$("adminName").value,email:$("adminEmail").value,phone:$("adminPhone").value,password:$("adminPassword").value,studentLimit:+$("studentLimit").value,pin:$("pin").value.trim().toUpperCase()});
-$("msg").textContent=d.ok?"Activated until "+new Date(d.subscriptionExpiry).toLocaleDateString():(d.error||"Failed")}
+if(d.user.role==="super_admin")location.href="super-admin.html";else loadDashboard()}catch(e){$("loginMsg").textContent="Network error: "+e.message}}
+async function activate(){try{const d=await req("/activate","POST",{institutionName:$("schoolName").value.trim(),type:$("schoolType").value,adminName:$("adminName").value.trim(),email:$("adminEmail").value.trim().toLowerCase(),phone:$("adminPhone").value.trim(),password:$("adminPassword").value,studentLimit:+$("studentLimit").value,pin:$("pin").value.trim().toUpperCase()});
+$("msg").textContent=d.ok?"Activated until "+new Date(d.subscriptionExpiry).toLocaleDateString():(d.error||"Failed")}catch(e){$("msg").textContent="Network error: "+e.message}}
 function logout(){localStorage.removeItem("qh_token");localStorage.removeItem("qh_user");localStorage.removeItem("qh_super_token");location.reload()}
 function backToAdmin(){localStorage.setItem("qh_token",localStorage.getItem("qh_super_token"));localStorage.removeItem("qh_super_token");location.href="super-admin.html"}
 function calendar(){const n=new Date();$("calTitle").textContent=n.toLocaleString("en-NG",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
@@ -90,13 +96,38 @@ $("stats").innerHTML=`Students: ${d.stats.students}/${d.institution.student_limi
 const a=await req("/announcements");$("annBox").innerHTML=(a.announcements||[]).map(x=>`<p>📢 <b>${x.title}</b><br>${x.message}</p>`).join("");
 if(canManage){const c=await req("/classes");$("classList").innerHTML=(c.classes||[]).map(x=>`<li>${x.name}</li>`).join("");
 const s=await req("/subjects");$("subjectList").innerHTML=(s.subjects||[]).map(x=>`<li>${x.name}</li>`).join("");
-const us=await req("/users");$("userList").innerHTML=(us.users||[]).map(x=>`<li>${x.full_name} (${roleName(x.role)})</li>`).join("")}
+const us=await req("/users");$("userList").innerHTML=(us.users||[]).map(x=>`<li>${x.full_name} (${roleName(x.role)}) - ${x.email}</li>`).join("")}
 const e=await req("/exams");$("examList").innerHTML=(e.exams||[]).map(x=>`<li>${x.title} - ${x.status} ${isStaff&&x.status!=="published"?`<button class="btn" onclick="publishExam('${x.id}')">Publish</button>`:""}</li>`).join("")||"<li>No exam yet</li>";
 if(isStaff){const r=await req("/results");$("resultList").innerHTML=(r.results||[]).map(x=>`<li>${x.student_name}: ${x.score}/${x.total_marks} (${x.exam_title})</li>`).join("")||"<li>No result yet</li>"}}
-async function addClass(){await req("/classes","POST",{name:$("className").value});loadDashboard()}
-async function addSubject(){await req("/subjects","POST",{name:$("subjectName").value});loadDashboard()}
-async function addUser(){const d=await req("/users","POST",{fullName:$("newName").value,email:$("newEmail").value,password:$("newPassword").value,role:$("newRole").value});alert(d.ok?"User created":d.error);loadDashboard()}
-async function addExam(){await req("/exams","POST",{title:$("examTitle").value,durationMinutes:+$("examDuration").value});loadDashboard()}
-async function publishExam(id){await req("/exams/"+id+"/publish","POST",{});loadDashboard()}
+async function addClass(){const n=$("className").value.trim();if(!n)return alert("Enter class name");const d=await req("/classes","POST",{name:n});alert(d.ok?"Class added":d.error);if(d.ok)$("className").value="";loadDashboard()}
+async function addSubject(){const n=$("subjectName").value.trim();if(!n)return alert("Enter subject name");const d=await req("/subjects","POST",{name:n});alert(d.ok?"Subject added":d.error);if(d.ok)$("subjectName").value="";loadDashboard()}
+async function addUser(){
+const btn=$("createUserBtn");
+const name=$("newName").value.trim();
+const email=$("newEmail").value.trim().toLowerCase();
+const password=$("newPassword").value;
+const role=$("newRole").value;
+if(!name||!email||!password){$("userMsg").textContent="Enter full name, email and password";return alert("Enter full name, email and password")}
+if(password.length<6){$("userMsg").textContent="Password must be 6+ characters";return alert("Password must be 6+ characters")}
+btn.disabled=true;btn.textContent="Creating...";$("userMsg").textContent="Creating "+roleName(role)+"...";
+try{
+const d=await req("/users","POST",{fullName:name,email:email,password:password,role:role});
+if(d.ok){
+$("userMsg").textContent="✅ Created: "+name+" ("+roleName(role)+")";
+alert("✅ User created: "+name+" ("+roleName(role)+")");
+$("newName").value="";$("newEmail").value="";$("newPassword").value="";
+await loadDashboard();
+}else{
+$("userMsg").textContent="❌ "+(d.error||JSON.stringify(d));
+alert("❌ "+(d.error||"Could not create user"));
+}
+}catch(e){
+$("userMsg").textContent="❌ Network error: "+e.message;
+alert("❌ Network error: "+e.message);
+}
+btn.disabled=false;btn.textContent="Create User";
+}
+async function addExam(){const t=$("examTitle").value.trim();if(!t)return alert("Enter exam title");const d=await req("/exams","POST",{title:t,durationMinutes:+$("examDuration").value});alert(d.ok?"Exam created":d.error);loadDashboard()}
+async function publishExam(id){const d=await req("/exams/"+id+"/publish","POST",{});alert(d.ok?"Published":d.error);loadDashboard()}
 loadDashboard();
 </script></body></html>
