@@ -1,4 +1,4 @@
-// deploy 2
+// deploy 3
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type,Authorization","Access-Control-Allow-Methods":"GET,POST,PATCH,OPTIONS"};
 const json=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{...cors,"Content-Type":"application/json"}});
 const id=()=>crypto.randomUUID();
@@ -73,6 +73,27 @@ export default{async fetch(req,env){
    return json({ok:true,message:"Institution activated",institutionId:instId,subscriptionExpiry:expiry,studentLimit});
   }
 
+  if(path==="/admin/overview"&&req.method==="GET"){
+   if(!user||user.role!=="super_admin")return json({error:"Super admin only"},403);
+   const one=async q=>(await env.DB.prepare(q).first()).c;
+   const soon=new Date(Date.now()+30*864e5).toISOString();
+   const insts=await env.DB.prepare("SELECT i.*,(SELECT COUNT(*) FROM users u WHERE u.institution_id=i.id AND u.role='student') student_count,(SELECT COUNT(*) FROM users u WHERE u.institution_id=i.id AND u.role='teacher') teacher_count,(SELECT COUNT(*) FROM classes c WHERE c.institution_id=i.id) class_count,(SELECT COUNT(*) FROM exams e WHERE e.institution_id=i.id) exam_count,(SELECT COUNT(*) FROM attempts a WHERE a.institution_id=i.id) attempt_count FROM institutions i ORDER BY i.created_at DESC").all();
+   const pins=await env.DB.prepare("SELECT status,COUNT(*) c FROM activation_pins GROUP BY status").all();
+   const recent=await env.DB.prepare("SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 10").all();
+   return json({ok:true,stats:{
+     institutions:await one("SELECT COUNT(*) c FROM institutions"),
+     activeInstitutions:await one("SELECT COUNT(*) c FROM institutions WHERE status='active'"),
+     suspendedInstitutions:await one("SELECT COUNT(*) c FROM institutions WHERE status='suspended'"),
+     expiringSoon:(await env.DB.prepare("SELECT COUNT(*) c FROM institutions WHERE status='active' AND subscription_expiry IS NOT NULL AND subscription_expiry<=?").bind(soon).first()).c,
+     students:await one("SELECT COUNT(*) c FROM users WHERE role='student'"),
+     teachers:await one("SELECT COUNT(*) c FROM users WHERE role='teacher'"),
+     institutionAdmins:await one("SELECT COUNT(*) c FROM users WHERE role='institution_admin'"),
+     classes:await one("SELECT COUNT(*) c FROM classes"),
+     exams:await one("SELECT COUNT(*) c FROM exams"),
+     attempts:await one("SELECT COUNT(*) c FROM attempts")
+    },pins:pins.results,institutions:insts.results,recentActivity:recent.results});
+  }
+
   if(path==="/admin/institutions"&&req.method==="GET"){
    if(!user||user.role!=="super_admin")return json({error:"Super admin only"},403);
    const r=await env.DB.prepare("SELECT * FROM institutions ORDER BY created_at DESC").all();
@@ -88,7 +109,6 @@ export default{async fetch(req,env){
    return json({ok:true});
   }
 
-  // ===== DASHBOARD / CBT =====
   const instId=user?.institution_id;
   const isAdmin=user&&["institution_admin","super_admin"].includes(user.role);
   const isStaff=user&&["institution_admin","teacher","super_admin"].includes(user.role);
