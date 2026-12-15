@@ -88,12 +88,44 @@ footer{text-align:center;padding:22px;color:#e2e8f0}
 </div></section>
 
 <footer>QUIZORAHYBRID • EduNexus</footer>
+<section id="dashBox" class="hidden">
+  <h2>Dashboard</h2>
+  <p id="dashMsg"></p>
+  <div id="stats"></div>
 
+  <h3>Add Class</h3>
+  <input id="className" placeholder="e.g. JSS1A">
+  <button onclick="addClass()">Add Class</button>
+  <ul id="classList"></ul>
+
+  <h3>Add Subject</h3>
+  <input id="subjectName" placeholder="e.g. Mathematics">
+  <button onclick="addSubject()">Add Subject</button>
+  <ul id="subjectList"></ul>
+
+  <h3>Add Teacher / Student</h3>
+  <input id="newName" placeholder="Full Name">
+  <input id="newEmail" placeholder="Email">
+  <input id="newPassword" type="password" placeholder="Password">
+  <select id="newRole"><option value="student">Student</option><option value="teacher">Teacher</option></select>
+  <button onclick="addUser()">Create User</button>
+  <ul id="userList"></ul>
+
+  <h3>Create Exam</h3>
+  <input id="examTitle" placeholder="Exam Title">
+  <input id="examDuration" type="number" value="30" placeholder="Minutes">
+  <button onclick="addExam()">Create Exam</button>
+  <ul id="examList"></ul>
+</section>
 <script>
 const API="https://quizorahybrid-api.ekpobassey01.workers.dev";
 const $=id=>document.getElementById(id);
 async function post(path,data,auth){
  const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json",...(auth?{Authorization:"Bearer "+localStorage.getItem("qh_token")}:{})},body:JSON.stringify(data)});
+ return r.json();
+}
+async function get(path){
+ const r=await fetch(API+path,{headers:{Authorization:"Bearer "+localStorage.getItem("qh_token")}});
  return r.json();
 }
 async function setupSuper(){
@@ -104,7 +136,7 @@ async function setupSuper(){
 async function login(){
  $("loginMsg").textContent="Logging in...";
  const d=await post("/auth/login",{email:$("loginEmail").value,password:$("loginPassword").value});
- if(d.token){localStorage.setItem("qh_token",d.token);localStorage.setItem("qh_user",JSON.stringify(d.user));showUser();}
+ if(d.token){localStorage.setItem("qh_token",d.token);localStorage.setItem("qh_user",JSON.stringify(d.user));showUser();loadDashboard();}
  $("loginMsg").textContent=d.user?("Welcome "+d.user.fullName+" ("+d.user.role+")"):(d.error||JSON.stringify(d));
 }
 function showUser(){try{const u=JSON.parse(localStorage.getItem("qh_user"));if(u&&u.role==="super_admin")$("pinBox").classList.remove("hidden");}catch{}}
@@ -118,5 +150,20 @@ async function activate(){
  $("msg").textContent=d.message?d.message+" until "+d.subscriptionExpiry:(d.error||JSON.stringify(d));
 }
 function logout(){localStorage.removeItem("qh_token");localStorage.removeItem("qh_user");location.reload();}
-showUser();
-</script></body></html>
+async function loadDashboard(){
+ if(!localStorage.getItem("qh_token"))return;
+ const d=await get("/dashboard");
+ if(!d.ok){$("dashMsg").textContent=d.error||"";return;}
+ $("dashBox").classList.remove("hidden");
+ $("dashMsg").textContent=d.institution.name+" | Expires: "+d.institution.subscription_expiry;
+ $("stats").innerHTML="Students: "+d.stats.students+" / "+d.institution.student_limit+"<br>Teachers: "+d.stats.teachers+"<br>Classes: "+d.stats.classes+"<br>Subjects: "+d.stats.subjects+"<br>Exams: "+d.stats.exams;
+ const c=await get("/classes");$("classList").innerHTML=(c.classes||[]).map(x=>"<li>"+x.name+"</li>").join("");
+ const s=await get("/subjects");$("subjectList").innerHTML=(s.subjects||[]).map(x=>"<li>"+x.name+"</li>").join("");
+ const u=await get("/users");$("userList").innerHTML=(u.users||[]).map(x=>"<li>"+x.full_name+" ("+x.role+")</li>").join("");
+ const e=await get("/exams");$("examList").innerHTML=(e.exams||[]).map(x=>"<li>"+x.title+" - "+x.status+"</li>").join("");
+}
+async function addClass(){await post("/classes",{name:$("className").value},true);loadDashboard();}
+async function addSubject(){await post("/subjects",{name:$("subjectName").value},true);loadDashboard();}
+async function addUser(){const d=await post("/users",{fullName:$("newName").value,email:$("newEmail").value,password:$("newPassword").value,role:$("newRole").value},true);alert(d.message||d.error);loadDashboard();}
+async function addExam(){await post("/exams",{title:$("examTitle").value,durationMinutes:Number($("examDuration").value)},true);loadDashboard();}
+showUser();loadDashboard();</script></body></html>
