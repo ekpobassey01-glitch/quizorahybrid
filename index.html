@@ -1,172 +1,102 @@
-<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QUIZORAHYBRID</title>
-<style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;color:#fff;background:linear-gradient(135deg,#1e1b4b,#7c2d12,#14532d,#0c4a6e);background-attachment:fixed}
-header{padding:16px 5%;display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.35);position:sticky;top:0;backdrop-filter:blur(8px)}
-.logo{font-size:23px;font-weight:900}.logo span{color:#facc15}
-nav a{color:#fff;text-decoration:none;margin-left:14px;font-weight:700;font-size:14px}
-.hero{padding:42px 5% 18px;text-align:center}
-.hero h1{font-size:40px;margin:0;line-height:1.1}
-.hero h1 span{background:linear-gradient(90deg,#facc15,#fb7185,#38bdf8,#4ade80);-webkit-background-clip:text;color:transparent}
-.hero p{color:#e2e8f0;margin:10px 0 4px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;padding:18px 5%}
-.tile{padding:20px 14px;border-radius:16px;text-align:center;font-weight:900;font-size:17px}
-.t1{background:linear-gradient(135deg,#f59e0b,#ef4444)}
-.t2{background:linear-gradient(135deg,#06b6d4,#3b82f6)}
-.t3{background:linear-gradient(135deg,#a855f7,#ec4899)}
-.t4{background:linear-gradient(135deg,#22c55e,#14b8a6)}
-section{padding:16px 5%}
-.form{max-width:560px;margin:auto;background:rgba(15,23,42,.88);padding:24px;border-radius:18px;border:1px solid rgba(255,255,255,.25)}
-.form h2{margin-top:0}
-input,select{width:100%;padding:14px;margin:7px 0;border-radius:10px;border:0;font-size:16px}
-.btn{background:linear-gradient(90deg,#facc15,#22c55e);color:#111;padding:13px 22px;border-radius:10px;font-weight:900;border:0;cursor:pointer;margin:8px 4px 0 0}
-.btn2{background:#fff}
-.msg{white-space:pre-wrap;color:#bbf7d0;font-weight:700;word-break:break-word}
-.hidden{display:none}
-footer{text-align:center;padding:22px;color:#e2e8f0}
-@media(max-width:650px){nav{display:none}.hero h1{font-size:32px}}
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QUIZORAHYBRID</title><style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;color:#fff7df;background:radial-gradient(circle at top,#2b2100,#071426 48%,#030812);min-height:100vh}
+header{padding:14px 5%;display:flex;justify-content:space-between;align-items:center;background:#0009;position:sticky;top:0;z-index:5}
+.logo{font-weight:900;font-size:21px}.logo span{color:#ffd95e}.q{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-family:Georgia,serif;font-size:40px;font-weight:900;color:#ffe98a;background:radial-gradient(circle,#fff6b7,#d4af37 40%,#7a5200);box-shadow:0 0 22px #ffd700,0 0 55px #ff8c00;animation:f 1.6s infinite alternate}
+@keyframes f{to{box-shadow:0 0 36px #fff176,0 0 85px #ff6d00}}
+.hero{text-align:center;padding:26px 5% 8px}.hero h1{font-size:38px;margin:8px}.hero h1 span{color:#ffd95e}
+#viewBanner{background:linear-gradient(90deg,#7a5200,#d4af37,#7a5200);color:#211600;font-weight:900;text-align:center;padding:13px}
+section{padding:14px 5%}.form{max-width:620px;margin:auto;background:linear-gradient(145deg,#10294f,#071426);border:1px solid #d4af3788;padding:22px;border-radius:18px}
+input,select{width:100%;padding:14px;margin:7px 0;border-radius:10px;border:2px solid #d4af37;font-size:16px}
+.btn{background:linear-gradient(135deg,#ffe082,#d4af37,#9a7200);color:#211600;padding:13px 20px;border-radius:10px;font-weight:900;border:0;margin:7px 4px 0 0;cursor:pointer}
+.btn2{background:#fff}.hidden{display:none}.msg{color:#ffe082;font-weight:700;white-space:pre-wrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:11px;padding:16px 5%}.tile{padding:19px;border-radius:15px;text-align:center;font-weight:900;background:linear-gradient(145deg,#1b3a68,#0a1d38);border:1px solid #ffd95e55}
+footer{text-align:center;padding:22px}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.cal div{padding:8px 1px;background:#fff2;border-radius:8px}.cal .today{background:#d4af37;color:#000;font-weight:900}
 </style></head><body>
+<div id="viewBanner" class="hidden"></div>
+<header><div style="display:flex;gap:11px;align-items:center"><div class="q">Q</div><div class="logo">QUIZORA<span>HYBRID</span></div></div><div id="clock"></div></header>
+<div class="hero"><h1>CBT. Exams. <span>School.</span></h1><p>School • College • University • CBT Centre</p></div>
+<div class="tiles"><div class="tile">📝 CBT</div><div class="tile">🏫 Schools</div><div class="tile">🎓 Universities</div><div class="tile">📊 Results</div></div>
 
-<header>
-<div class="logo">QUIZORA<span>HYBRID</span></div>
-<nav><a href="#activate">Activate</a><a href="#login">Login</a><a href="#super">Super Admin</a></nav>
-</header>
-
-<div class="hero">
-<h1>CBT. Exams. <span>School.</span></h1>
-<p>One platform. Online + offline-ready.</p>
-</div>
-
-<div class="tiles">
-<div class="tile t1">📝 CBT</div>
-<div class="tile t2">🏫 Schools</div>
-<div class="tile t3">🎓 Colleges</div>
-<div class="tile t4">📊 Results</div>
-</div>
-
-<section id="login"><div class="form">
-<h2>Login</h2>
-<input id="loginEmail" type="email" placeholder="Email">
-<input id="loginPassword" type="password" placeholder="Password">
-<button class="btn" onclick="login()">Login</button>
-<button class="btn btn2" onclick="logout()">Logout</button>
-<p class="msg" id="loginMsg"></p>
-<div id="pinBox" class="hidden">
-<h3>Generate Activation PIN</h3>
-<select id="planYears"><option value="1">1 Year</option><option value="2">2 Years</option><option value="3">3 Years</option></select>
-<button class="btn" onclick="genPin()">Generate PIN</button>
-<p class="msg" id="pinMsg"></p>
-</div>
+<section id="guestBox"><div class="form"><h2>Login</h2>
+<input id="loginEmail" placeholder="Email"><input id="loginPassword" type="password" placeholder="Password">
+<button class="btn" onclick="login()">Login</button><p class="msg" id="loginMsg"></p>
+<hr><h2>Activate Institution</h2>
+<input id="schoolName" placeholder="Institution Name">
+<select id="schoolType"><option value="school">School</option><option value="college">College</option><option value="university">University</option><option value="cbt_centre">CBT Centre</option></select>
+<input id="adminName" placeholder="Admin Full Name"><input id="adminEmail" placeholder="Admin Email">
+<input id="adminPhone" placeholder="Admin Phone"><input id="adminPassword" type="password" placeholder="Create Admin Password">
+<select id="studentLimit"><option>500</option><option selected>1000</option><option>1500</option><option>2000</option><option>3000</option></select>
+<input id="pin" placeholder="PIN e.g. QZ-XXXX-XXXX"><button class="btn" onclick="activate()">Activate</button><p class="msg" id="msg"></p>
 </div></section>
 
 <section id="dashBox" class="hidden"><div class="form">
-<h2>Dashboard</h2>
-<p class="msg" id="dashMsg"></p>
-<div id="stats"></div>
+<h2 id="welcome"></h2><p class="msg" id="dashMsg"></p><div id="stats"></div>
+<button class="btn" onclick="loadDashboard()">Refresh</button>
+<button class="btn btn2" onclick="logout()">Logout</button>
+<button id="backBtn" class="btn hidden" onclick="backToAdmin()">⬅ Back to Super Admin</button>
 
-<h3>Add Class</h3>
-<input id="className" placeholder="e.g. JSS1A">
-<button class="btn" onclick="addClass()">Add Class</button>
-<ul id="classList"></ul>
+<h3 id="calTitle"></h3><div id="calendar" class="cal"></div>
+<div id="annBox"></div>
 
-<h3>Add Subject</h3>
-<input id="subjectName" placeholder="e.g. Mathematics">
-<button class="btn" onclick="addSubject()">Add Subject</button>
-<ul id="subjectList"></ul>
+<div id="manageBox" class="hidden">
+<h3>Add Class / Department Level</h3><input id="className" placeholder="e.g. JSS1A or 100 Level"><button class="btn" onclick="addClass()">Add Class</button><ul id="classList"></ul>
+<h3>Add Subject / Course</h3><input id="subjectName" placeholder="e.g. Mathematics or CSC101"><button class="btn" onclick="addSubject()">Add Subject</button><ul id="subjectList"></ul>
+<h3>Create User (any role)</h3><input id="newName" placeholder="Full Name"><input id="newEmail" placeholder="Email"><input id="newPassword" type="password" placeholder="Password">
+<select id="newRole">
+<option value="student">Student</option><option value="candidate">Candidate</option><option value="teacher">Teacher</option><option value="lecturer">Lecturer</option>
+<option value="hod">HOD</option><option value="dean">Dean</option><option value="exam_officer">Exam Officer</option><option value="principal">Principal</option>
+<option value="proprietor">Proprietor</option><option value="provost">Provost</option><option value="vc">Vice Chancellor</option>
+<option value="invigilator">Invigilator</option><option value="parent">Parent</option></select>
+<button class="btn" onclick="addUser()">Create User</button><ul id="userList"></ul></div>
 
-<h3>Add Teacher / Student</h3>
-<input id="newName" placeholder="Full Name">
-<input id="newEmail" placeholder="Email">
-<input id="newPassword" type="password" placeholder="Password">
-<select id="newRole"><option value="student">Student</option><option value="teacher">Teacher</option></select>
-<button class="btn" onclick="addUser()">Create User</button>
-<ul id="userList"></ul>
-
-<h3>Create Exam</h3>
-<input id="examTitle" placeholder="Exam Title">
-<input id="examDuration" type="number" value="30" placeholder="Minutes">
-<button class="btn" onclick="addExam()">Create Exam</button>
-<ul id="examList"></ul>
+<div id="examBox" class="hidden"><h3>Create Exam</h3>
+<input id="examTitle" placeholder="Exam Title"><input id="examDuration" type="number" value="30">
+<button class="btn" onclick="addExam()">Create Exam</button></div>
+<h3>Exams</h3><ul id="examList"></ul>
+<div id="resultBox" class="hidden"><h3>Results</h3><ul id="resultList"></ul></div>
 </div></section>
-
-<section id="activate"><div class="form">
-<h2>Activate Institution</h2>
-<input id="schoolName" placeholder="Institution Name">
-<select id="schoolType"><option value="school">School</option><option value="college">College</option><option value="university">University</option></select>
-<input id="adminName" placeholder="Admin Full Name">
-<input id="adminEmail" type="email" placeholder="Admin Email">
-<input id="adminPhone" placeholder="Admin Phone">
-<input id="adminPassword" type="password" placeholder="Create Admin Password">
-<input id="pin" placeholder="PIN e.g. QZ-XXXX-XXXX">
-<button class="btn" onclick="activate()">Activate</button>
-<p class="msg" id="msg"></p>
-</div></section>
-
-<section id="super"><div class="form">
-<h2>Super Admin Setup</h2>
-<p>First time only.</p>
-<input id="setupKey" type="password" placeholder="Setup Key">
-<input id="saName" placeholder="Your Full Name">
-<input id="saEmail" type="email" placeholder="Your Email">
-<input id="saPhone" placeholder="Your Phone">
-<input id="saPassword" type="password" placeholder="Create Your Password">
-<button class="btn" onclick="setupSuper()">Create Super Admin</button>
-<p class="msg" id="saMsg"></p>
-</div></section>
-
 <footer>QUIZORAHYBRID • EduNexus</footer>
 <script>
-const API="https://quizorahybrid-api.ekpobassey01.workers.dev";
-const $=id=>document.getElementById(id);
-async function post(path,data,auth){
- const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json",...(auth?{Authorization:"Bearer "+localStorage.getItem("qh_token")}:{})},body:JSON.stringify(data)});
- return r.json();
-}
-async function get(path){
- const r=await fetch(API+path,{headers:{Authorization:"Bearer "+localStorage.getItem("qh_token")}});
- return r.json();
-}
-async function setupSuper(){
- $("saMsg").textContent="Creating...";
- const d=await post("/setup/super-admin",{setupKey:$("setupKey").value,fullName:$("saName").value,email:$("saEmail").value,phone:$("saPhone").value,password:$("saPassword").value});
- $("saMsg").textContent=d.message||d.error||JSON.stringify(d);
-}
-async function login(){
- $("loginMsg").textContent="Logging in...";
- const d=await post("/auth/login",{email:$("loginEmail").value,password:$("loginPassword").value});
- if(d.token){localStorage.setItem("qh_token",d.token);localStorage.setItem("qh_user",JSON.stringify(d.user));showUser();loadDashboard();}
- $("loginMsg").textContent=d.user?("Welcome "+d.user.fullName+" ("+d.user.role+")"):(d.error||JSON.stringify(d));
-}
-function showUser(){try{const u=JSON.parse(localStorage.getItem("qh_user"));if(u&&u.role==="super_admin")$("pinBox").classList.remove("hidden");}catch{}}
-async function genPin(){
- const d=await post("/admin/pins",{planYears:Number($("planYears").value)},true);
- $("pinMsg").textContent=d.pin?("PIN: "+d.pin+"\nUse before: "+d.activationDeadline):(d.error||JSON.stringify(d));
-}
-async function activate(){
- $("msg").textContent="Activating...";
- const d=await post("/activate",{institutionName:$("schoolName").value,type:$("schoolType").value,adminName:$("adminName").value,email:$("adminEmail").value,phone:$("adminPhone").value,password:$("adminPassword").value,pin:$("pin").value.trim().toUpperCase()});
- $("msg").textContent=d.message?d.message+" until "+d.subscriptionExpiry:(d.error||JSON.stringify(d));
-}
-function logout(){localStorage.removeItem("qh_token");localStorage.removeItem("qh_user");location.reload();}
-async function loadDashboard(){
- if(!localStorage.getItem("qh_token"))return;
- const d=await get("/dashboard");
- if(!d.ok){$("dashMsg").textContent=d.error||"";return;}
- $("dashBox").classList.remove("hidden");
- $("dashMsg").textContent=d.institution.name+" | Expires: "+d.institution.subscription_expiry;
- $("stats").innerHTML="Students: "+d.stats.students+" / "+d.institution.student_limit+"<br>Teachers: "+d.stats.teachers+"<br>Classes: "+d.stats.classes+"<br>Subjects: "+d.stats.subjects+"<br>Exams: "+d.stats.exams;
- const c=await get("/classes");$("classList").innerHTML=(c.classes||[]).map(x=>"<li>"+x.name+"</li>").join("");
- const s=await get("/subjects");$("subjectList").innerHTML=(s.subjects||[]).map(x=>"<li>"+x.name+"</li>").join("");
- const u=await get("/users");$("userList").innerHTML=(u.users||[]).map(x=>"<li>"+x.full_name+" ("+x.role+")</li>").join("");
- const e=await get("/exams");$("examList").innerHTML=(e.exams||[]).map(x=>"<li>"+x.title+" - "+x.status+"</li>").join("");
- document.getElementById("dashBox").scrollIntoView({behavior:"smooth"});
-}
-async function addClass(){await post("/classes",{name:$("className").value},true);loadDashboard();}
-async function addSubject(){await post("/subjects",{name:$("subjectName").value},true);loadDashboard();}
-async function addUser(){const d=await post("/users",{fullName:$("newName").value,email:$("newEmail").value,password:$("newPassword").value,role:$("newRole").value},true);alert(d.message||d.error);loadDashboard();}
-async function addExam(){await post("/exams",{title:$("examTitle").value,durationMinutes:Number($("examDuration").value)},true);loadDashboard();}
-showUser();loadDashboard();
+const API="https://quizorahybrid-api.ekpobassey01.workers.dev",$=i=>document.getElementById(i);
+const roleName=r=>({super_admin:"Super Admin",institution_admin:"Institution Admin",proprietor:"Proprietor",principal:"Principal",provost:"Provost",vc:"Vice Chancellor",dean:"Dean",hod:"HOD",exam_officer:"Exam Officer",teacher:"Teacher",lecturer:"Lecturer",invigilator:"Invigilator",student:"Student",candidate:"Candidate",parent:"Parent"}[r]||r);
+const managers=["institution_admin","proprietor","principal","provost","vc"],academic=["dean","hod","exam_officer"],staff=[...managers,...academic,"teacher","lecturer","invigilator"];
+setInterval(()=>$("clock").textContent=new Date().toLocaleString("en-NG",{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}),1000);
+async function req(p,m="GET",b){const r=await fetch(API+p,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.getItem("qh_token")||"")},body:b?JSON.stringify(b):undefined});return r.json()}
+function me(){try{return JSON.parse(localStorage.getItem("qh_user"))}catch{return null}}
+async function login(){const d=await req("/auth/login","POST",{email:$("loginEmail").value,password:$("loginPassword").value});
+if(!d.token)return $("loginMsg").textContent=d.error||"Login failed";
+localStorage.setItem("qh_token",d.token);localStorage.setItem("qh_user",JSON.stringify(d.user));
+if(d.user.role==="super_admin")location.href="super-admin.html";else loadDashboard()}
+async function activate(){const d=await req("/activate","POST",{institutionName:$("schoolName").value,type:$("schoolType").value,adminName:$("adminName").value,email:$("adminEmail").value,phone:$("adminPhone").value,password:$("adminPassword").value,studentLimit:+$("studentLimit").value,pin:$("pin").value.trim().toUpperCase()});
+$("msg").textContent=d.ok?"Activated until "+new Date(d.subscriptionExpiry).toLocaleDateString():(d.error||"Failed")}
+function logout(){localStorage.removeItem("qh_token");localStorage.removeItem("qh_user");localStorage.removeItem("qh_super_token");location.reload()}
+function backToAdmin(){localStorage.setItem("qh_token",localStorage.getItem("qh_super_token"));localStorage.removeItem("qh_super_token");location.href="super-admin.html"}
+function calendar(){const n=new Date();$("calTitle").textContent=n.toLocaleString("en-NG",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const first=new Date(n.getFullYear(),n.getMonth(),1).getDay(),days=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();
+let h=["Su","Mo","Tu","We","Th","Fr","Sa"].map(d=>`<div><b>${d}</b></div>`).join("")+"<div></div>".repeat(first);
+for(let d=1;d<=days;d++)h+=`<div class="${d===n.getDate()?"today":""}">${d}</div>`;$("calendar").innerHTML=h}
+async function loadDashboard(){const u=me();if(!u||!localStorage.getItem("qh_token"))return;
+if(u.role==="super_admin"&&!localStorage.getItem("qh_super_token"))return location.href="super-admin.html";
+$("guestBox").classList.add("hidden");$("dashBox").classList.remove("hidden");calendar();
+$("welcome").textContent=u.fullName+" • "+roleName(u.role);
+if(localStorage.getItem("qh_super_token")){$("backBtn").classList.remove("hidden");
+$("viewBanner").classList.remove("hidden");$("viewBanner").innerHTML=`👁 VIEWING AS ${u.fullName} (${roleName(u.role)}) <button class="btn" onclick="backToAdmin()">Back to Super Admin</button>`}
+const canManage=[...managers,...academic].includes(u.role),isStaff=staff.includes(u.role);
+$("manageBox").classList.toggle("hidden",!canManage);$("examBox").classList.toggle("hidden",!isStaff);$("resultBox").classList.toggle("hidden",!isStaff);
+const d=await req("/dashboard");if(!d.ok)return $("dashMsg").textContent=d.error||"";
+$("dashMsg").textContent=d.institution.name+" | Expires "+new Date(d.institution.subscription_expiry).toLocaleDateString();
+$("stats").innerHTML=`Students: ${d.stats.students}/${d.institution.student_limit}<br>Teachers/Lecturers: ${d.stats.teachers}<br>Classes: ${d.stats.classes}<br>Subjects/Courses: ${d.stats.subjects}<br>Exams: ${d.stats.exams}`;
+const a=await req("/announcements");$("annBox").innerHTML=(a.announcements||[]).map(x=>`<p>📢 <b>${x.title}</b><br>${x.message}</p>`).join("");
+if(canManage){const c=await req("/classes");$("classList").innerHTML=(c.classes||[]).map(x=>`<li>${x.name}</li>`).join("");
+const s=await req("/subjects");$("subjectList").innerHTML=(s.subjects||[]).map(x=>`<li>${x.name}</li>`).join("");
+const us=await req("/users");$("userList").innerHTML=(us.users||[]).map(x=>`<li>${x.full_name} (${roleName(x.role)})</li>`).join("")}
+const e=await req("/exams");$("examList").innerHTML=(e.exams||[]).map(x=>`<li>${x.title} - ${x.status} ${isStaff&&x.status!=="published"?`<button class="btn" onclick="publishExam('${x.id}')">Publish</button>`:""}</li>`).join("")||"<li>No exam yet</li>";
+if(isStaff){const r=await req("/results");$("resultList").innerHTML=(r.results||[]).map(x=>`<li>${x.student_name}: ${x.score}/${x.total_marks} (${x.exam_title})</li>`).join("")||"<li>No result yet</li>"}}
+async function addClass(){await req("/classes","POST",{name:$("className").value});loadDashboard()}
+async function addSubject(){await req("/subjects","POST",{name:$("subjectName").value});loadDashboard()}
+async function addUser(){const d=await req("/users","POST",{fullName:$("newName").value,email:$("newEmail").value,password:$("newPassword").value,role:$("newRole").value});alert(d.ok?"User created":d.error);loadDashboard()}
+async function addExam(){await req("/exams","POST",{title:$("examTitle").value,durationMinutes:+$("examDuration").value});loadDashboard()}
+async function publishExam(id){await req("/exams/"+id+"/publish","POST",{});loadDashboard()}
+loadDashboard();
 </script></body></html>
