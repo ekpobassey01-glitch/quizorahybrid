@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuizoraHybrid Super Admin</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#f3f6fb;color:#17233b}
+header{background:#123c7a;color:#fff;padding:18px}header h1{margin:0;font-size:22px}
+main{max-width:1100px;margin:auto;padding:16px}.card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 10px #0001}
+input,select,button{width:100%;padding:13px;margin:7px 0;border:1px solid #ccd6e4;border-radius:10px;font-size:16px}
+button{background:#1769e0;color:#fff;border:0;font-weight:bold;cursor:pointer}.red{background:#c62828}.green{background:#16834a}.grey{background:#5b6b82}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{background:#eaf2ff;border-radius:12px;padding:16px}.stat b{font-size:28px;display:block}
+.school{border:1px solid #dde5f0;border-radius:12px;padding:14px;margin:10px 0}.small{color:#61708a;font-size:14px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#msg{white-space:pre-wrap;font-weight:bold}.hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1>QuizoraHybrid Super Admin</h1><div>Manage institutions, subscriptions and PINs</div></header>
+<main>
+<section id="loginBox" class="card">
+<h2>Super Admin Login</h2>
+<input id="email" type="email" placeholder="Super admin email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="msg"></p>
+</section>
+
+<section id="panel" class="hidden">
+<div class="card">
+<h2 id="welcome"></h2>
+<div class="row"><button onclick="loadOverview()">Refresh Overview</button><button class="grey" onclick="logout()">Logout</button></div>
+<p id="msg2"></p>
+</div>
+
+<div class="card"><h2>Overview</h2><div id="stats" class="grid"></div></div>
+
+<div class="card">
+<h2>Generate Activation PIN</h2>
+<select id="years"><option value="1">1 Year</option><option value="2">2 Years</option><option value="3">3 Years</option></select>
+<button class="green" onclick="generatePin()">Generate PIN</button>
+<p id="pinResult" style="font-size:20px;font-weight:bold"></p>
+</div>
+
+<div class="card"><h2>Institutions</h2><div id="schools"></div></div>
+<div class="card"><h2>Recent Activity</h2><div id="activity"></div></div>
+</section>
+</main>
+
+<script>
+const API="https://quizorahybrid-api.YOUR-SUBDOMAIN.workers.dev";
+let token=localStorage.getItem("qh_token")||"";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function api(path,method="GET",body){
+ const r=await fetch(API+path,{method,headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:body?JSON.stringify(body):undefined});
+ const d=await r.json().catch(()=>({error:"Invalid server response"}));
+ if(!r.ok)throw new Error(d.error||"Request failed");
+ return d;
+}
+
+async function login(){
+ try{
+  const d=await api("/auth/login","POST",{email:$("email").value.trim(),password:$("password").value});
+  if(d.user.role!=="super_admin")throw new Error("This account is not Super Admin");
+  token=d.token;localStorage.setItem("qh_token",token);
+  localStorage.setItem("qh_name",d.user.fullName);
+  showPanel();await loadOverview();
+ }catch(e){$("msg").textContent=e.message}
+}
+
+function showPanel(){
+ $("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");
+ $("welcome").textContent="Welcome, "+(localStorage.getItem("qh_name")||"Super Admin");
+}
+function logout(){localStorage.removeItem("qh_token");location.reload()}
+
+async function loadOverview(){
+ try{
+  const d=await api("/admin/overview"),s=d.stats;
+  const items=[["Institutions",s.institutions],["Active",s.activeInstitutions],["Suspended",s.suspendedInstitutions],["Expiring in 30 days",s.expiringSoon],["Students",s.students],["Teachers",s.teachers],["School Admins",s.institutionAdmins],["Classes",s.classes],["Exams",s.exams],["Attempts",s.attempts]];
+  $("stats").innerHTML=items.map(x=>`<div class="stat"><b>${x[1]}</b>${x[0]}</div>`).join("");
+  $("schools").innerHTML=d.institutions.length?d.institutions.map(i=>`
+   <div class="school">
+    <h3>${esc(i.name)}</h3>
+    <div class="small">${esc(i.email||"")} • ${esc(i.phone||"")}</div>
+    <p>Status: <b>${esc(i.status)}</b><br>
+    Students: <b>${i.student_count} / ${i.student_limit||1000}</b> • Teachers: ${i.teacher_count}<br>
+    Classes: ${i.class_count} • Exams: ${i.exam_count} • Attempts: ${i.attempt_count}<br>
+    Subscription expiry: ${i.subscription_expiry?new Date(i.subscription_expiry).toLocaleDateString():"Not set"}</p>
+    ${i.status==="active"
+      ?`<button class="red" onclick="changeStatus('${i.id}','suspended')">Suspend Institution</button>`
+      :`<button class="green" onclick="changeStatus('${i.id}','active')">Activate Institution</button>`}
+   </div>`).join(""):"<p>No institution yet. Generate a PIN and activate the first school.</p>";
+  $("activity").innerHTML=d.recentActivity.length?d.recentActivity.map(a=>`<p><b>${esc(a.action)}</b> ${esc(a.details||"")}<br><span class="small">${new Date(a.created_at).toLocaleString()}</span></p>`).join(""):"<p>No activity yet.</p>";
+  $("msg2").textContent="";
+ }catch(e){$("msg2").textContent=e.message;if(e.message.includes("Super admin"))logout()}
+}
+
+async function generatePin(){
+ try{
+  const d=await api("/admin/pins","POST",{planYears:Number($("years").value)});
+  $("pinResult").textContent="PIN: "+d.pin+" ("+d.planYears+" year)";
+  await loadOverview();
+ }catch(e){$("pinResult").textContent=e.message}
+}
+
+async function changeStatus(id,status){
+ if(!confirm("Change institution status to "+status+"?"))return;
+ try{await api("/admin/institutions/"+id,"PATCH",{status});await loadOverview()}
+ catch(e){alert(e.message)}
+}
+
+if(token){showPanel();loadOverview()}
+</script>
+</body>
+</html>
