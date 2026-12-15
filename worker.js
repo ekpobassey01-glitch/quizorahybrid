@@ -1,4 +1,4 @@
-// deploy 4 - Super Admin v2
+// deploy 5 - Roles + View As
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type,Authorization","Access-Control-Allow-Methods":"GET,POST,PATCH,DELETE,OPTIONS"};
 const json=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{...cors,"Content-Type":"application/json"}});
 const id=()=>crypto.randomUUID(),now=()=>new Date().toISOString();
@@ -17,7 +17,7 @@ export default{async fetch(req,env){
  if(req.method==="OPTIONS")return new Response(null,{headers:cors});
  const path=new URL(req.url).pathname;let body={};if(req.method!=="GET")try{body=await req.json()}catch{}
  try{
-  if(path==="/"||path==="/health")return json({ok:true,service:"QuizoraHybrid API",version:4});
+  if(path==="/"||path==="/health")return json({ok:true,service:"QuizoraHybrid API",version:5});
   await extra(env);
 
   if(path==="/setup/super-admin"&&req.method==="POST"){
@@ -52,19 +52,19 @@ export default{async fetch(req,env){
    await audit(env,instId,adminId,"institution_activated",body.institutionName);
    return json({ok:true,institutionId:instId,subscriptionExpiry:expiry,studentLimit:limit})}
 
-  // ===== SUPER ADMIN V2 =====
   if(path.startsWith("/admin/")){
    if(!isSuper)return json({error:"Super admin only"},403);
-   const parts=path.split("/").filter(Boolean); // admin,...
+   const parts=path.split("/").filter(Boolean);
 
    if(path==="/admin/overview"&&req.method==="GET"){
     const one=async q=>(await env.DB.prepare(q).first()).c,soon=new Date(Date.now()+30*864e5).toISOString();
-    const insts=await env.DB.prepare("SELECT i.*,(SELECT COUNT(*) FROM users u WHERE u.institution_id=i.id AND u.role='student') student_count,(SELECT COUNT(*) FROM users u WHERE u.institution_id=i.id AND u.role='teacher') teacher_count,(SELECT COUNT(*) FROM classes c WHERE c.institution_id=i.id) class_count,(SELECT COUNT(*) FROM exams e WHERE e.institution_id=i.id) exam_count,(SELECT COUNT(*) FROM attempts a WHERE a.institution_id=i.id) attempt_count,(SELECT COALESCE(SUM(amount),0) FROM payments p WHERE p.institution_id=i.id) revenue FROM institutions i ORDER BY i.created_at DESC").all();
+    const insts=await env.DB.prepare("SELECT i.*,(SELECT COUNT(*) FROM users u WHERE u.institution_id=i.id AND u.role IN ('student','candidate')) student_count,(SELECT COUNT(*) FROM users u WHERE u.institution_id=i.id AND u.role IN ('teacher','lecturer')) teacher_count,(SELECT COUNT(*) FROM classes c WHERE c.institution_id=i.id) class_count,(SELECT COUNT(*) FROM exams e WHERE e.institution_id=i.id) exam_count,(SELECT COUNT(*) FROM attempts a WHERE a.institution_id=i.id) attempt_count,(SELECT COALESCE(SUM(amount),0) FROM payments p WHERE p.institution_id=i.id) revenue FROM institutions i ORDER BY i.created_at DESC").all();
     const pins=await env.DB.prepare("SELECT p.id,p.plan_years,p.purpose,p.status,p.activation_deadline,p.generated_at,p.used_at,i.name institution_name FROM activation_pins p LEFT JOIN institutions i ON i.id=p.institution_id ORDER BY p.generated_at DESC").all();
     const pays=await env.DB.prepare("SELECT p.*,i.name institution_name FROM payments p LEFT JOIN institutions i ON i.id=p.institution_id ORDER BY p.created_at DESC LIMIT 50").all();
     const anns=await env.DB.prepare("SELECT * FROM announcements ORDER BY created_at DESC LIMIT 20").all();
     const logs=await env.DB.prepare("SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 100").all();
-    return json({ok:true,stats:{institutions:await one("SELECT COUNT(*) c FROM institutions"),activeInstitutions:await one("SELECT COUNT(*) c FROM institutions WHERE status='active'"),suspendedInstitutions:await one("SELECT COUNT(*) c FROM institutions WHERE status='suspended'"),expiringSoon:(await env.DB.prepare("SELECT COUNT(*) c FROM institutions WHERE status='active' AND subscription_expiry<=?").bind(soon).first()).c,students:await one("SELECT COUNT(*) c FROM users WHERE role='student'"),teachers:await one("SELECT COUNT(*) c FROM users WHERE role='teacher'"),institutionAdmins:await one("SELECT COUNT(*) c FROM users WHERE role='institution_admin'"),classes:await one("SELECT COUNT(*) c FROM classes"),exams:await one("SELECT COUNT(*) c FROM exams"),attempts:await one("SELECT COUNT(*) c FROM attempts"),revenue:(await env.DB.prepare("SELECT COALESCE(SUM(amount),0) c FROM payments").first()).c},institutions:insts.results,pins:pins.results,payments:pays.results,announcements:anns.results,recentActivity:logs.results})}
+    const allUsers=await env.DB.prepare("SELECT u.id,u.full_name,u.email,u.phone,u.role,u.status,u.institution_id,i.name institution_name,i.type institution_type FROM users u LEFT JOIN institutions i ON i.id=u.institution_id WHERE u.role!='super_admin' ORDER BY i.name,u.role,u.full_name").all();
+    return json({ok:true,stats:{institutions:await one("SELECT COUNT(*) c FROM institutions"),activeInstitutions:await one("SELECT COUNT(*) c FROM institutions WHERE status='active'"),suspendedInstitutions:await one("SELECT COUNT(*) c FROM institutions WHERE status='suspended'"),expiringSoon:(await env.DB.prepare("SELECT COUNT(*) c FROM institutions WHERE status='active' AND subscription_expiry<=?").bind(soon).first()).c,students:await one("SELECT COUNT(*) c FROM users WHERE role IN ('student','candidate')"),teachers:await one("SELECT COUNT(*) c FROM users WHERE role IN ('teacher','lecturer')"),institutionAdmins:await one("SELECT COUNT(*) c FROM users WHERE role='institution_admin'"),classes:await one("SELECT COUNT(*) c FROM classes"),exams:await one("SELECT COUNT(*) c FROM exams"),attempts:await one("SELECT COUNT(*) c FROM attempts"),revenue:(await env.DB.prepare("SELECT COALESCE(SUM(amount),0) c FROM payments").first()).c},institutions:insts.results,users:allUsers.results,pins:pins.results,payments:pays.results,announcements:anns.results,recentActivity:logs.results})}
 
    if(path==="/admin/pins"&&req.method==="POST"){
     const pin="QZ-"+Math.random().toString(36).slice(2,6).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
@@ -76,7 +76,7 @@ export default{async fetch(req,env){
     await env.DB.prepare("UPDATE activation_pins SET status='revoked' WHERE id=? AND status='unused'").bind(parts[2]).run();
     await audit(env,null,user.id,"pin_revoked",parts[2]);return json({ok:true})}
 
-   if(path==="/admin/institutions"&&req.method==="POST"){ // manual create
+   if(path==="/admin/institutions"&&req.method==="POST"){
     if(!body.institutionName||!body.adminName||!body.email||!body.password)return json({error:"Institution, admin, email, password required"},400);
     const instId=id(),adminId=id(),years=[1,2,3].includes(body.planYears)?body.planYears:1;
     const expiry=new Date(Date.now()+years*365*864e5).toISOString(),limit=Number(body.studentLimit)||1000;
@@ -125,10 +125,10 @@ export default{async fetch(req,env){
    if(parts[1]==="users"&&parts[3]==="status"&&req.method==="POST"){
     await env.DB.prepare("UPDATE users SET status=? WHERE id=? AND role!='super_admin'").bind(body.status,parts[2]).run();return json({ok:true})}
 
-   if(parts[1]==="switch"&&parts[2]&&req.method==="POST"){ // impersonate
+   if(parts[1]==="switch"&&parts[2]&&req.method==="POST"){
     const target=await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(parts[2]).first();
     if(!target||target.role==="super_admin")return json({error:"Cannot switch to this user"},400);
-    await audit(env,target.institution_id,user.id,"admin_switch_to_user",target.email);
+    await audit(env,target.institution_id,user.id,"admin_view_as",target.email+" ("+target.role+")");
     return json({ok:true,token:await makeSession(env,target.id),user:pub(target)})}
 
    if(path==="/admin/payments"&&req.method==="POST"){
@@ -143,36 +143,44 @@ export default{async fetch(req,env){
 
    return json({error:"Admin route not found"},404)}
 
-  // ===== INSTITUTION / CBT (unchanged) =====
-  const instId=user?.institution_id,isAdmin=user&&["institution_admin","super_admin"].includes(user.role),isStaff=user&&["institution_admin","teacher","super_admin"].includes(user.role);
+  // ===== ROLES =====
+  const instId=user?.institution_id;
+  const managers=["institution_admin","proprietor","principal","provost","vc","super_admin"];
+  const academic=["dean","hod","exam_officer"];
+  const isAdmin=user&&managers.includes(user.role);
+  const canManageUsers=user&&[...managers,...academic].includes(user.role);
+  const isStaff=user&&[...managers,...academic,"teacher","lecturer","invigilator"].includes(user.role);
+  const isLearner=user&&["student","candidate"].includes(user.role);
+
   if(path==="/dashboard"&&req.method==="GET"){if(!user||!instId)return json({error:"Institution user only"},403);
    const c=async q=>(await env.DB.prepare(q).bind(instId).first()).c;
-   const inst=await env.DB.prepare("SELECT name,student_limit,subscription_expiry FROM institutions WHERE id=?").bind(instId).first();
-   return json({ok:true,institution:inst,stats:{students:await c("SELECT COUNT(*) c FROM users WHERE institution_id=? AND role='student'"),teachers:await c("SELECT COUNT(*) c FROM users WHERE institution_id=? AND role='teacher'"),classes:await c("SELECT COUNT(*) c FROM classes WHERE institution_id=?"),subjects:await c("SELECT COUNT(*) c FROM subjects WHERE institution_id=?"),exams:await c("SELECT COUNT(*) c FROM exams WHERE institution_id=?")}})}
-  if(path==="/users"&&req.method==="GET"){if(!isAdmin||!instId)return json({error:"Admin only"},403);
-   const r=await env.DB.prepare("SELECT id,full_name,email,phone,role,status,created_at FROM users WHERE institution_id=? ORDER BY created_at DESC").bind(instId).all();return json({ok:true,users:r.results})}
-  if(path==="/users"&&req.method==="POST"){if(!isAdmin||!instId)return json({error:"Admin only"},403);
-   if(!["teacher","student"].includes(body.role))return json({error:"Role must be teacher or student"},400);
-   if(body.role==="student"){const inst=await env.DB.prepare("SELECT student_limit FROM institutions WHERE id=?").bind(instId).first();
-    const cnt=await env.DB.prepare("SELECT COUNT(*) c FROM users WHERE institution_id=? AND role='student'").bind(instId).first();
+   const inst=await env.DB.prepare("SELECT name,type,student_limit,subscription_expiry FROM institutions WHERE id=?").bind(instId).first();
+   return json({ok:true,institution:inst,user:pub(user),stats:{students:await c("SELECT COUNT(*) c FROM users WHERE institution_id=? AND role IN ('student','candidate')"),teachers:await c("SELECT COUNT(*) c FROM users WHERE institution_id=? AND role IN ('teacher','lecturer')"),classes:await c("SELECT COUNT(*) c FROM classes WHERE institution_id=?"),subjects:await c("SELECT COUNT(*) c FROM subjects WHERE institution_id=?"),exams:await c("SELECT COUNT(*) c FROM exams WHERE institution_id=?")}})}
+  if(path==="/users"&&req.method==="GET"){if(!canManageUsers||!instId)return json({error:"Admin only"},403);
+   const r=await env.DB.prepare("SELECT id,full_name,email,phone,role,status,created_at FROM users WHERE institution_id=? ORDER BY role,full_name").bind(instId).all();return json({ok:true,users:r.results})}
+  if(path==="/users"&&req.method==="POST"){if(!canManageUsers||!instId)return json({error:"Admin only"},403);
+   const roles=["proprietor","principal","provost","vc","dean","hod","exam_officer","teacher","lecturer","invigilator","student","candidate","parent"];
+   if(!roles.includes(body.role))return json({error:"Invalid role"},400);
+   if(["student","candidate"].includes(body.role)){const inst=await env.DB.prepare("SELECT student_limit FROM institutions WHERE id=?").bind(instId).first();
+    const cnt=await env.DB.prepare("SELECT COUNT(*) c FROM users WHERE institution_id=? AND role IN ('student','candidate')").bind(instId).first();
     if(cnt.c>=(inst.student_limit||1000))return json({error:"Student limit reached"},403)}
    const uid=id();try{await env.DB.prepare("INSERT INTO users(id,institution_id,full_name,email,phone,password_hash,role,status,created_at) VALUES(?,?,?,?,?,?,?,'active',?)").bind(uid,instId,body.fullName,body.email.toLowerCase(),body.phone||null,await passHash(body.password),body.role,now()).run()}catch{return json({error:"Email already exists"},409)}
    return json({ok:true,id:uid})}
   if(path==="/classes"&&req.method==="GET"){const r=await env.DB.prepare("SELECT * FROM classes WHERE institution_id=? ORDER BY name").bind(instId).all();return json({ok:true,classes:r.results})}
-  if(path==="/classes"&&req.method==="POST"){if(!isAdmin)return json({error:"Admin only"},403);const cid=id();await env.DB.prepare("INSERT INTO classes(id,institution_id,name,created_at) VALUES(?,?,?,?)").bind(cid,instId,body.name,now()).run();return json({ok:true,id:cid})}
+  if(path==="/classes"&&req.method==="POST"){if(!canManageUsers)return json({error:"Admin only"},403);const cid=id();await env.DB.prepare("INSERT INTO classes(id,institution_id,name,created_at) VALUES(?,?,?,?)").bind(cid,instId,body.name,now()).run();return json({ok:true,id:cid})}
   if(path==="/subjects"&&req.method==="GET"){const r=await env.DB.prepare("SELECT * FROM subjects WHERE institution_id=? ORDER BY name").bind(instId).all();return json({ok:true,subjects:r.results})}
-  if(path==="/subjects"&&req.method==="POST"){if(!isAdmin)return json({error:"Admin only"},403);const sid=id();await env.DB.prepare("INSERT INTO subjects(id,institution_id,name,created_at) VALUES(?,?,?,?)").bind(sid,instId,body.name,now()).run();return json({ok:true,id:sid})}
-  if(path==="/exams"&&req.method==="GET"){const q=user.role==="student"?"SELECT * FROM exams WHERE institution_id=? AND status='published' ORDER BY created_at DESC":"SELECT * FROM exams WHERE institution_id=? ORDER BY created_at DESC";
+  if(path==="/subjects"&&req.method==="POST"){if(!canManageUsers)return json({error:"Admin only"},403);const sid=id();await env.DB.prepare("INSERT INTO subjects(id,institution_id,name,created_at) VALUES(?,?,?,?)").bind(sid,instId,body.name,now()).run();return json({ok:true,id:sid})}
+  if(path==="/exams"&&req.method==="GET"){const q=isLearner||user.role==="parent"?"SELECT * FROM exams WHERE institution_id=? AND status='published' ORDER BY created_at DESC":"SELECT * FROM exams WHERE institution_id=? ORDER BY created_at DESC";
    const r=await env.DB.prepare(q).bind(instId).all();return json({ok:true,exams:r.results})}
   if(path==="/exams"&&req.method==="POST"){if(!isStaff)return json({error:"Staff only"},403);const eid=id();
    await env.DB.prepare("INSERT INTO exams(id,institution_id,class_id,subject_id,title,duration_minutes,status,created_by,created_at) VALUES(?,?,?,?,?,?,'draft',?,?)").bind(eid,instId,body.classId||null,body.subjectId||null,body.title,body.durationMinutes||30,user.id,now()).run();return json({ok:true,id:eid})}
   if(path.startsWith("/exams/")&&path.endsWith("/questions")&&req.method==="POST"){if(!isStaff)return json({error:"Staff only"},403);const eid=path.split("/")[2],qid=id();
    await env.DB.prepare("INSERT INTO questions(id,exam_id,institution_id,question_text,option_a,option_b,option_c,option_d,correct_option,marks,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)").bind(qid,eid,instId,body.questionText,body.optionA,body.optionB,body.optionC,body.optionD,body.correctOption,body.marks||1,now()).run();return json({ok:true,id:qid})}
-  if(path.startsWith("/exams/")&&path.endsWith("/questions")&&req.method==="GET"){const eid=path.split("/")[2],cols=user.role==="student"?"id,question_text,option_a,option_b,option_c,option_d,marks":"*";
+  if(path.startsWith("/exams/")&&path.endsWith("/questions")&&req.method==="GET"){const eid=path.split("/")[2],cols=isLearner?"id,question_text,option_a,option_b,option_c,option_d,marks":"*";
    const r=await env.DB.prepare(`SELECT ${cols} FROM questions WHERE exam_id=? AND institution_id=?`).bind(eid,instId).all();return json({ok:true,questions:r.results})}
-  if(path.startsWith("/exams/")&&path.endsWith("/publish")){const eid=path.split("/")[2];
+  if(path.startsWith("/exams/")&&path.endsWith("/publish")){if(!isStaff)return json({error:"Staff only"},403);const eid=path.split("/")[2];
    await env.DB.prepare("UPDATE exams SET status='published' WHERE id=? AND institution_id=?").bind(eid,instId).run();return json({ok:true})}
-  if(path.startsWith("/exams/")&&path.endsWith("/submit")){if(user.role!=="student")return json({error:"Student only"},403);const eid=path.split("/")[2];
+  if(path.startsWith("/exams/")&&path.endsWith("/submit")){if(!isLearner)return json({error:"Student only"},403);const eid=path.split("/")[2];
    const qs=await env.DB.prepare("SELECT * FROM questions WHERE exam_id=? AND institution_id=?").bind(eid,instId).all();let score=0,total=0;const aid=id();
    const st=[env.DB.prepare("INSERT INTO attempts(id,exam_id,student_id,institution_id,score,total_marks,status,started_at,submitted_at) VALUES(?,?,?,?,0,0,'submitted',?,?)").bind(aid,eid,user.id,instId,now(),now())];
    for(const q of qs.results){total+=q.marks;const sel=(body.answers?.[q.id]||"").toUpperCase(),ok=sel===q.correct_option?1:0;if(ok)score+=q.marks;
