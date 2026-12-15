@@ -62,6 +62,36 @@ footer{text-align:center;padding:22px;color:#e2e8f0}
 </div>
 </div></section>
 
+<section id="dashBox" class="hidden"><div class="form">
+<h2>Dashboard</h2>
+<p class="msg" id="dashMsg"></p>
+<div id="stats"></div>
+
+<h3>Add Class</h3>
+<input id="className" placeholder="e.g. JSS1A">
+<button class="btn" onclick="addClass()">Add Class</button>
+<ul id="classList"></ul>
+
+<h3>Add Subject</h3>
+<input id="subjectName" placeholder="e.g. Mathematics">
+<button class="btn" onclick="addSubject()">Add Subject</button>
+<ul id="subjectList"></ul>
+
+<h3>Add Teacher / Student</h3>
+<input id="newName" placeholder="Full Name">
+<input id="newEmail" placeholder="Email">
+<input id="newPassword" type="password" placeholder="Password">
+<select id="newRole"><option value="student">Student</option><option value="teacher">Teacher</option></select>
+<button class="btn" onclick="addUser()">Create User</button>
+<ul id="userList"></ul>
+
+<h3>Create Exam</h3>
+<input id="examTitle" placeholder="Exam Title">
+<input id="examDuration" type="number" value="30" placeholder="Minutes">
+<button class="btn" onclick="addExam()">Create Exam</button>
+<ul id="examList"></ul>
+</div></section>
+
 <section id="activate"><div class="form">
 <h2>Activate Institution</h2>
 <input id="schoolName" placeholder="Institution Name">
@@ -88,35 +118,6 @@ footer{text-align:center;padding:22px;color:#e2e8f0}
 </div></section>
 
 <footer>QUIZORAHYBRID • EduNexus</footer>
-<section id="dashBox" class="hidden">
-  <h2>Dashboard</h2>
-  <p id="dashMsg"></p>
-  <div id="stats"></div>
-
-  <h3>Add Class</h3>
-  <input id="className" placeholder="e.g. JSS1A">
-  <button onclick="addClass()">Add Class</button>
-  <ul id="classList"></ul>
-
-  <h3>Add Subject</h3>
-  <input id="subjectName" placeholder="e.g. Mathematics">
-  <button onclick="addSubject()">Add Subject</button>
-  <ul id="subjectList"></ul>
-
-  <h3>Add Teacher / Student</h3>
-  <input id="newName" placeholder="Full Name">
-  <input id="newEmail" placeholder="Email">
-  <input id="newPassword" type="password" placeholder="Password">
-  <select id="newRole"><option value="student">Student</option><option value="teacher">Teacher</option></select>
-  <button onclick="addUser()">Create User</button>
-  <ul id="userList"></ul>
-
-  <h3>Create Exam</h3>
-  <input id="examTitle" placeholder="Exam Title">
-  <input id="examDuration" type="number" value="30" placeholder="Minutes">
-  <button onclick="addExam()">Create Exam</button>
-  <ul id="examList"></ul>
-</section>
 <script>
 const API="https://quizorahybrid-api.ekpobassey01.workers.dev";
 const $=id=>document.getElementById(id);
@@ -161,9 +162,11 @@ async function loadDashboard(){
  const s=await get("/subjects");$("subjectList").innerHTML=(s.subjects||[]).map(x=>"<li>"+x.name+"</li>").join("");
  const u=await get("/users");$("userList").innerHTML=(u.users||[]).map(x=>"<li>"+x.full_name+" ("+x.role+")</li>").join("");
  const e=await get("/exams");$("examList").innerHTML=(e.exams||[]).map(x=>"<li>"+x.title+" - "+x.status+"</li>").join("");
+ document.getElementById("dashBox").scrollIntoView({behavior:"smooth"});
 }
 async function addClass(){await post("/classes",{name:$("className").value},true);loadDashboard();}
 async function addSubject(){await post("/subjects",{name:$("subjectName").value},true);loadDashboard();}
 async function addUser(){const d=await post("/users",{fullName:$("newName").value,email:$("newEmail").value,password:$("newPassword").value,role:$("newRole").value},true);alert(d.message||d.error);loadDashboard();}
 async function addExam(){await post("/exams",{title:$("examTitle").value,durationMinutes:Number($("examDuration").value)},true);loadDashboard();}
-showUser();loadDashboard();</script></body></html>
+showUser();loadDashboard();
+</script></body></html>
