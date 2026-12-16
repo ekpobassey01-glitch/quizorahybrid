@@ -251,7 +251,6 @@ export default{async fetch(req,env){
   if(path==="/subjects"&&req.method==="GET"){const r=await env.DB.prepare("SELECT * FROM subjects WHERE institution_id=? ORDER BY name").bind(instId).all();return json({ok:true,subjects:r.results})}
   if(path==="/subjects"&&req.method==="POST"){if(!canManageUsers||!instId)return json({error:"Admin only"},403);const sid=id();await env.DB.prepare("INSERT INTO subjects(id,institution_id,name,created_at) VALUES(?,?,?,?)").bind(sid,instId,body.name,now()).run();return json({ok:true,id:sid})}
 
-  // Student portal: university + school
   if(path==="/student/me"&&req.method==="GET"){if(!isLearner||!instId)return json({error:"Student only"},403);
    const uni=await findMyStudent(env,user,"uni_students");
    const school=await findMyStudent(env,user,"school_students");
@@ -272,7 +271,6 @@ export default{async fetch(req,env){
    if(!fees.cleared)return json({error:`Clear your fees before printing report card. Balance ₦${fees.balance.toLocaleString()}`,fees,canPrintReport:false},403);
    const data=await schoolReportData(env,instId,st,term,session);data.canPrintReport=true;return json(data)}
 
-  // ---------- SCHOOL ----------
   if(path==="/school/students"&&req.method==="GET"){if(!isStaff||!instId)return json({error:"Staff only"},403);
    const r=await env.DB.prepare("SELECT * FROM school_students WHERE institution_id=? ORDER BY class_name,reg_no").bind(instId).all();
    return json({ok:true,students:r.results.map(s=>({...s,...feeInfo(s),fees:feeInfo(s)}))})}
@@ -355,14 +353,13 @@ export default{async fetch(req,env){
    await audit(env,instId,user.id,"school_promoted",from+" -> "+to+" ("+r.results.length+")");
    return json({ok:true,promoted:r.results.length,fromClass:from,toClass:to})}
 
-  // ---------- UNIVERSITY ----------
   if(path==="/uni/approval-asset"&&req.method==="GET"){if(!isStaff||!instId)return json({error:"Staff only"},403);
    const r=await env.DB.prepare("SELECT kind,data_url,updated_at FROM uni_approval_assets WHERE institution_id=? AND user_id=?").bind(instId,user.id).all();
    return json({ok:true,assets:r.results})}
   if(path==="/uni/approval-asset"&&req.method==="POST"){if(!isStaff||!instId)return json({error:"Staff only"},403);
    if(!["signature","seal"].includes(body.kind))return json({error:"Kind must be signature or seal"},400);
    if(body.kind==="seal"&&!canApprove)return json({error:"Only HOD/Dean/Exam Officer/Admin can upload seal"},403);
-   if(!body.dataUrl||!body.dataUrl.startsWith("data:[STRIPPED] json({error:"Upload an image file"},400);
+   if(!body.dataUrl||!body.dataUrl.startsWith("data:"))return json({error:"Upload an image file"},400);
    if(body.dataUrl.length>900000)return json({error:"Image too large. Crop it smaller, under 600KB"},400);
    await env.DB.prepare("INSERT INTO uni_approval_assets(id,institution_id,user_id,kind,data_url,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(institution_id,user_id,kind) DO UPDATE SET data_url=excluded.data_url,updated_at=excluded.updated_at")
     .bind(id(),instId,user.id,body.kind,body.dataUrl,now(),now()).run();
