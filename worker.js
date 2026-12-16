@@ -1,4 +1,4 @@
-// deploy 10 - Lecturer Signature + HOD Seal/Signature + Transcript + Approval + GPA/CGPA
+// deploy 11 - Student Portal + Fees/Clearance + Lecturer Signature + HOD Seal + Transcript + Approval + GPA/CGPA
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type,Authorization","Access-Control-Allow-Methods":"GET,POST,PATCH,DELETE,OPTIONS"};
 const json=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{...cors,"Content-Type":"application/json"}});
 const id=()=>crypto.randomUUID(),now=()=>new Date().toISOString();
@@ -15,26 +15,50 @@ async function extra(env){
   env.DB.prepare("CREATE TABLE IF NOT EXISTS uni_courses(id TEXT PRIMARY KEY,institution_id TEXT,code TEXT,title TEXT,credit_units REAL,semester TEXT,session TEXT,level TEXT,department TEXT,lecturer_id TEXT,created_at TEXT,approval_status TEXT DEFAULT 'draft',submitted_by TEXT,submitted_at TEXT,approved_by TEXT,approved_at TEXT,approval_note TEXT,UNIQUE(institution_id,code,session,semester))"),
   env.DB.prepare("CREATE TABLE IF NOT EXISTS uni_scores(id TEXT PRIMARY KEY,institution_id TEXT,student_id TEXT,course_id TEXT,ca_score REAL,exam_score REAL,total_score REAL,grade TEXT,grade_point REAL,created_by TEXT,created_at TEXT,updated_at TEXT,UNIQUE(student_id,course_id))"),
   env.DB.prepare("CREATE TABLE IF NOT EXISTS uni_approval_assets(id TEXT PRIMARY KEY,institution_id TEXT,user_id TEXT,kind TEXT,data_url TEXT,created_at TEXT,updated_at TEXT,UNIQUE(institution_id,user_id,kind))")]);
- const cols=["approval_status TEXT DEFAULT 'draft'","submitted_by TEXT","submitted_at TEXT","approved_by TEXT","approved_at TEXT","approval_note TEXT"];
- for(const c of cols){try{await env.DB.prepare("ALTER TABLE uni_courses ADD COLUMN "+c).run()}catch{}}
+ const add=async(table,cols)=>{for(const c of cols){try{await env.DB.prepare(`ALTER TABLE ${table} ADD COLUMN ${c}`).run()}catch{}}};
+ await add("uni_courses",["approval_status TEXT DEFAULT 'draft'","submitted_by TEXT","submitted_at TEXT","approved_by TEXT","approved_at TEXT","approval_note TEXT"]);
+ await add("users",["reg_no TEXT"]);
+ await add("uni_students",["user_id TEXT","email TEXT","fee_amount REAL DEFAULT 0","amount_paid REAL DEFAULT 0","clearance_status TEXT DEFAULT 'not_cleared'","fee_session TEXT","fee_note TEXT"]);
  try{await env.DB.prepare("UPDATE uni_courses SET approval_status='draft' WHERE approval_status IS NULL").run()}catch{}
+ try{await env.DB.prepare("UPDATE uni_students SET fee_amount=COALESCE(fee_amount,0),amount_paid=COALESCE(amount_paid,0),clearance_status=COALESCE(clearance_status,'not_cleared')").run()}catch{}
 }
 async function makeSession(env,uid){const token=id()+id();await env.DB.prepare("INSERT INTO sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)").bind(id(),uid,await hash(token),new Date(Date.now()+7*864e5).toISOString(),now()).run();return token}
-const pub=u=>({id:u.id,fullName:u.full_name,email:u.email,role:u.role,institutionId:u.institution_id});
+const pub=u=>({id:u.id,fullName:u.full_name,email:u.email,role:u.role,institutionId:u.institution_id,regNo:u.reg_no||""});
 function gradeOf(t){t=Number(t);if(t>=70)return["A",5];if(t>=60)return["B",4];if(t>=50)return["C",3];if(t>=45)return["D",2];if(t>=40)return["E",1];return["F",0]}
 function classOf(c){if(c>=4.5)return"First Class";if(c>=3.5)return"Second Class Upper";if(c>=2.4)return"Second Class Lower";if(c>=1.5)return"Third Class";if(c>=1)return"Pass";return"Fail"}
 function calcGpa(a){const cu=a.reduce((x,r)=>x+Number(r.credit_units),0),qp=a.reduce((x,r)=>x+Number(r.credit_units)*Number(r.grade_point),0);return cu?Math.round(qp/cu*100)/100:0}
+function feeInfo(s){const fee=Number(s.fee_amount||0),paid=Number(s.amount_paid||0),balance=Math.max(0,fee-paid);const cleared=s.clearance_status==="cleared"||(fee>0&&balance<=0);return{feeAmount:fee,amountPaid:paid,balance,cleared,clearanceStatus:cleared?"cleared":"not_cleared",feeSession:s.fee_session||"",feeNote:s.fee_note||""}}
 async function assetsFor(env,instId,uid){
  const p=await env.DB.prepare("SELECT full_name,role FROM users WHERE id=?").bind(uid).first();
  const assets=(await env.DB.prepare("SELECT kind,data_url FROM uni_approval_assets WHERE institution_id=? AND user_id=?").bind(instId,uid).all()).results;
  return{userId:uid,name:p?.full_name||"",role:p?.role||"",signature:assets.find(x=>x.kind==="signature")?.data_url||"",seal:assets.find(x=>x.kind==="seal")?.data_url||""};
+}
+async function transcriptData(env,instId,st){
+ const inst=await env.DB.prepare("SELECT name,type FROM institutions WHERE id=?").bind(instId).first();
+ const rows=(await env.DB.prepare("SELECT sc.*,c.code,c.title,c.credit_units,c.semester,c.session,c.approval_status,c.approved_at,c.approved_by,c.submitted_by,c.submitted_at,c.lecturer_id FROM uni_scores sc JOIN uni_courses c ON c.id=sc.course_id WHERE sc.institution_id=? AND sc.student_id=? AND c.approval_status='approved' ORDER BY c.session,c.semester,c.code").bind(instId,st.id).all()).results;
+ const groups={};
+ for(const r of rows){const k=r.session+"|"+r.semester;if(!groups[k])groups[k]={session:r.session,semester:r.semester,scores:[],gpa:0};groups[k].scores.push(r)}
+ for(const k in groups)groups[k].gpa=calcGpa(groups[k].scores);
+ let approvalAssets=[],lecturerAssets=[];
+ for(const aid of [...new Set(rows.map(r=>r.approved_by).filter(Boolean))])approvalAssets.push(await assetsFor(env,instId,aid));
+ for(const lid of [...new Set(rows.map(r=>r.submitted_by||r.lecturer_id).filter(Boolean))])lecturerAssets.push(await assetsFor(env,instId,lid));
+ const cgpa=calcGpa(rows);
+ return{ok:true,institution:inst,student:st,fees:feeInfo(st),semesters:Object.values(groups),cgpa,degreeClass:classOf(cgpa),approvalAssets,lecturerAssets,printedAt:now()};
+}
+async function findMyStudent(env,user){
+ if(!user?.institution_id)return null;
+ let st=await env.DB.prepare("SELECT * FROM uni_students WHERE institution_id=? AND user_id=?").bind(user.institution_id,user.id).first();
+ if(!st&&user.reg_no)st=await env.DB.prepare("SELECT * FROM uni_students WHERE institution_id=? AND upper(reg_no)=upper(?)").bind(user.institution_id,user.reg_no).first();
+ if(!st)st=await env.DB.prepare("SELECT * FROM uni_students WHERE institution_id=? AND lower(email)=lower(?)").bind(user.institution_id,user.email).first();
+ if(st&&st.user_id!==user.id){await env.DB.prepare("UPDATE uni_students SET user_id=?,email=? WHERE id=?").bind(user.id,user.email,st.id).run();st.user_id=user.id;st.email=user.email}
+ return st;
 }
 
 export default{async fetch(req,env){
  if(req.method==="OPTIONS")return new Response(null,{headers:cors});
  const url=new URL(req.url),path=url.pathname;let body={};if(req.method!=="GET")try{body=await req.json()}catch{}
  try{
-  if(path==="/"||path==="/health")return json({ok:true,service:"QuizoraHybrid API",version:10});
+  if(path==="/"||path==="/health")return json({ok:true,service:"QuizoraHybrid API",version:11});
   await extra(env);
 
   if(path==="/setup/super-admin"&&req.method==="POST"){
@@ -84,7 +108,7 @@ export default{async fetch(req,env){
     const pays=await env.DB.prepare("SELECT p.*,i.name institution_name FROM payments p LEFT JOIN institutions i ON i.id=p.institution_id ORDER BY p.created_at DESC LIMIT 50").all();
     const anns=await env.DB.prepare("SELECT * FROM announcements ORDER BY created_at DESC LIMIT 20").all();
     const logs=await env.DB.prepare("SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 100").all();
-    const allUsers=await env.DB.prepare("SELECT u.id,u.full_name,u.email,u.phone,u.role,u.status,u.institution_id,i.name institution_name,i.type institution_type FROM users u LEFT JOIN institutions i ON i.id=u.institution_id WHERE u.role!='super_admin' ORDER BY i.name,u.role,u.full_name").all();
+    const allUsers=await env.DB.prepare("SELECT u.id,u.full_name,u.email,u.phone,u.role,u.status,u.institution_id,u.reg_no,i.name institution_name,i.type institution_type FROM users u LEFT JOIN institutions i ON i.id=u.institution_id WHERE u.role!='super_admin' ORDER BY i.name,u.role,u.full_name").all();
     return json({ok:true,stats:{institutions:await one("SELECT COUNT(*) c FROM institutions"),activeInstitutions:await one("SELECT COUNT(*) c FROM institutions WHERE status='active'"),suspendedInstitutions:await one("SELECT COUNT(*) c FROM institutions WHERE status='suspended'"),expiringSoon:(await env.DB.prepare("SELECT COUNT(*) c FROM institutions WHERE status='active' AND subscription_expiry<=?").bind(soon).first()).c,students:await one("SELECT COUNT(*) c FROM users WHERE role IN ('student','candidate')"),teachers:await one("SELECT COUNT(*) c FROM users WHERE role IN ('teacher','lecturer')"),institutionAdmins:await one("SELECT COUNT(*) c FROM users WHERE role='institution_admin'"),classes:await one("SELECT COUNT(*) c FROM classes"),exams:await one("SELECT COUNT(*) c FROM exams"),attempts:await one("SELECT COUNT(*) c FROM attempts"),revenue:(await env.DB.prepare("SELECT COALESCE(SUM(amount),0) c FROM payments").first()).c},institutions:insts.results,users:allUsers.results,pins:pins.results,payments:pays.results,announcements:anns.results,recentActivity:logs.results})}
    if(path==="/admin/pins"&&req.method==="POST"){
     const pin="QZ-"+Math.random().toString(36).slice(2,6).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
@@ -104,7 +128,7 @@ export default{async fetch(req,env){
     await audit(env,instId,user.id,"institution_created_manually",body.institutionName);return json({ok:true,institutionId:instId,subscriptionExpiry:expiry})}
    if(parts[1]==="institutions"&&parts[2]&&req.method==="GET"){
     const inst=await env.DB.prepare("SELECT * FROM institutions WHERE id=?").bind(parts[2]).first();if(!inst)return json({error:"Not found"},404);
-    const users=await env.DB.prepare("SELECT id,full_name,email,phone,role,status,created_at FROM users WHERE institution_id=? ORDER BY role,full_name").bind(parts[2]).all();
+    const users=await env.DB.prepare("SELECT id,full_name,email,phone,role,status,reg_no,created_at FROM users WHERE institution_id=? ORDER BY role,full_name").bind(parts[2]).all();
     const pays=await env.DB.prepare("SELECT * FROM payments WHERE institution_id=? ORDER BY created_at DESC").bind(parts[2]).all();
     return json({ok:true,institution:inst,users:users.results,payments:pays.results})}
    if(parts[1]==="institutions"&&parts[2]&&req.method==="PATCH"){
@@ -174,26 +198,46 @@ export default{async fetch(req,env){
    if(!inst)return json({error:"Institution not found for this user"},404);
    return json({ok:true,institution:inst,user:pub(user),stats:{students:await c("SELECT COUNT(*) c FROM users WHERE institution_id=? AND role IN ('student','candidate')"),uniStudents:await c("SELECT COUNT(*) c FROM uni_students WHERE institution_id=?"),teachers:await c("SELECT COUNT(*) c FROM users WHERE institution_id=? AND role IN ('teacher','lecturer')"),classes:await c("SELECT COUNT(*) c FROM classes WHERE institution_id=?"),subjects:await c("SELECT COUNT(*) c FROM subjects WHERE institution_id=?"),exams:await c("SELECT COUNT(*) c FROM exams WHERE institution_id=?")}})}
   if(path==="/users"&&req.method==="GET"){if(!canManageUsers||!instId)return json({error:"Admin only. Role: "+(user?.role||"none")},403);
-   const r=await env.DB.prepare("SELECT id,full_name,email,phone,role,status,created_at FROM users WHERE institution_id=? ORDER BY role,full_name").bind(instId).all();return json({ok:true,users:r.results})}
+   const r=await env.DB.prepare("SELECT id,full_name,email,phone,role,status,reg_no,created_at FROM users WHERE institution_id=? ORDER BY role,full_name").bind(instId).all();return json({ok:true,users:r.results})}
   if(path==="/users"&&req.method==="POST"){if(!canManageUsers||!instId)return json({error:"Admin only. Role: "+(user?.role||"none")},403);
    const roles=["institution_admin","proprietor","principal","provost","vc","dean","hod","exam_officer","teacher","lecturer","invigilator","student","candidate","parent"];
    if(!roles.includes(body.role))return json({error:"Invalid role: "+body.role},400);
    if(!body.fullName||!body.email||!body.password||body.password.length<6)return json({error:"Name, email, password 6+ required"},400);
-   const uid=id();try{await env.DB.prepare("INSERT INTO users(id,institution_id,full_name,email,phone,password_hash,role,status,created_at) VALUES(?,?,?,?,?,?,?,'active',?)").bind(uid,instId,body.fullName.trim(),body.email.trim().toLowerCase(),body.phone||null,await passHash(body.password),body.role,now()).run()}catch{return json({error:"Email already exists"},409)}
-   return json({ok:true,id:uid})}
+   const regNo=(body.regNo||body.reg_no||"").trim().toUpperCase();
+   if((body.role==="student"||body.role==="candidate")&&body.requireRegNo&&!regNo)return json({error:"Enter student Registration Number"},400);
+   const uid=id(),email=body.email.trim().toLowerCase();
+   try{await env.DB.prepare("INSERT INTO users(id,institution_id,full_name,email,phone,password_hash,role,status,created_at,reg_no) VALUES(?,?,?,?,?,?,?,'active',?,?)").bind(uid,instId,body.fullName.trim(),email,body.phone||null,await passHash(body.password),body.role,now(),regNo||null).run()}catch{return json({error:"Email already exists"},409)}
+   let linkedStudent=null;
+   if(regNo&&(body.role==="student"||body.role==="candidate")){
+    await env.DB.prepare("INSERT INTO uni_students(id,institution_id,full_name,reg_no,department,level,created_by,created_at,user_id,email) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(institution_id,reg_no) DO UPDATE SET user_id=excluded.user_id,email=excluded.email,full_name=excluded.full_name,department=CASE WHEN excluded.department='' THEN uni_students.department ELSE excluded.department END,level=CASE WHEN excluded.level='' THEN uni_students.level ELSE excluded.level END")
+     .bind(id(),instId,body.fullName.trim(),regNo,(body.department||"").trim(),String(body.level||"").trim(),user.id,now(),uid,email).run();
+    linkedStudent=await env.DB.prepare("SELECT * FROM uni_students WHERE institution_id=? AND reg_no=?").bind(instId,regNo).first();
+   }
+   return json({ok:true,id:uid,regNo,linkedStudent})}
   if(path==="/classes"&&req.method==="GET"){const r=await env.DB.prepare("SELECT * FROM classes WHERE institution_id=? ORDER BY name").bind(instId).all();return json({ok:true,classes:r.results})}
   if(path==="/classes"&&req.method==="POST"){if(!canManageUsers||!instId)return json({error:"Admin only"},403);const cid=id();await env.DB.prepare("INSERT INTO classes(id,institution_id,name,created_at) VALUES(?,?,?,?)").bind(cid,instId,body.name,now()).run();return json({ok:true,id:cid})}
   if(path==="/subjects"&&req.method==="GET"){const r=await env.DB.prepare("SELECT * FROM subjects WHERE institution_id=? ORDER BY name").bind(instId).all();return json({ok:true,subjects:r.results})}
   if(path==="/subjects"&&req.method==="POST"){if(!canManageUsers||!instId)return json({error:"Admin only"},403);const sid=id();await env.DB.prepare("INSERT INTO subjects(id,institution_id,name,created_at) VALUES(?,?,?,?)").bind(sid,instId,body.name,now()).run();return json({ok:true,id:sid})}
 
-  // Lecturer signature + HOD signature/seal upload
+  // Student portal: own approved result + fees only
+  if(path==="/student/me"&&req.method==="GET"){if(!isLearner||!instId)return json({error:"Student only"},403);
+   const st=await findMyStudent(env,user);
+   if(!st)return json({error:"Your login is not linked to a student record. Ask Admin to create your login with your Registration Number: "+(user.reg_no||"not set")},404);
+   const data=await transcriptData(env,instId,st);
+   return json({ok:true,user:pub(user),student:st,fees:data.fees,institution:data.institution,semesters:data.semesters,cgpa:data.cgpa,degreeClass:data.degreeClass,canPrintTranscript:data.fees.cleared})}
+  if(path==="/student/transcript"&&req.method==="GET"){if(!isLearner||!instId)return json({error:"Student only"},403);
+   const st=await findMyStudent(env,user);if(!st)return json({error:"Student record not linked. Ask Admin to add your Reg No to your login"},404);
+   const fees=feeInfo(st);
+   if(!fees.cleared)return json({error:`Clear your fees before printing transcript. Fee ₦${fees.feeAmount.toLocaleString()}, Paid ₦${fees.amountPaid.toLocaleString()}, Balance ₦${fees.balance.toLocaleString()}`,fees,canPrintTranscript:false},403);
+   const data=await transcriptData(env,instId,st);data.canPrintTranscript=true;return json(data)}
+
   if(path==="/uni/approval-asset"&&req.method==="GET"){if(!isStaff||!instId)return json({error:"Staff only"},403);
    const r=await env.DB.prepare("SELECT kind,data_url,updated_at FROM uni_approval_assets WHERE institution_id=? AND user_id=?").bind(instId,user.id).all();
    return json({ok:true,assets:r.results})}
   if(path==="/uni/approval-asset"&&req.method==="POST"){if(!isStaff||!instId)return json({error:"Staff only"},403);
    if(!["signature","seal"].includes(body.kind))return json({error:"Kind must be signature or seal"},400);
    if(body.kind==="seal"&&!canApprove)return json({error:"Only HOD/Dean/Exam Officer/Admin can upload seal"},403);
-   if(!body.dataUrl||!body.dataUrl.startsWith("data:[STRIPPED] json({error:"Upload an image file"},400);
+   if(!body.dataUrl||!body.dataUrl.startsWith("data:image/"))return json({error:"Upload an image file"},400);
    if(body.dataUrl.length>900000)return json({error:"Image too large. Crop it smaller, under 600KB"},400);
    await env.DB.prepare("INSERT INTO uni_approval_assets(id,institution_id,user_id,kind,data_url,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(institution_id,user_id,kind) DO UPDATE SET data_url=excluded.data_url,updated_at=excluded.updated_at")
     .bind(id(),instId,user.id,body.kind,body.dataUrl,now(),now()).run();
@@ -204,14 +248,33 @@ export default{async fetch(req,env){
    return json({ok:true})}
 
   if(path==="/uni/students"&&req.method==="GET"){if(!isStaff||!instId)return json({error:"Staff only"},403);
-   const r=await env.DB.prepare("SELECT * FROM uni_students WHERE institution_id=? ORDER BY department,level,full_name").bind(instId).all();return json({ok:true,students:r.results})}
+   const r=await env.DB.prepare("SELECT * FROM uni_students WHERE institution_id=? ORDER BY reg_no").bind(instId).all();
+   return json({ok:true,students:r.results.map(s=>({...s,...feeInfo(s)}))})}
   if(path==="/uni/students"&&req.method==="POST"){if(!isLecturer||!instId)return json({error:"Lecturer only"},403);
    const list=Array.isArray(body.students)?body.students:[body];let saved=0,skipped=0;
    for(const s of list){const name=(s.fullName||s.full_name||"").trim(),reg=(s.regNo||s.reg_no||"").trim().toUpperCase();
     if(!name||!reg){skipped++;continue}
-    await env.DB.prepare("INSERT INTO uni_students(id,institution_id,full_name,reg_no,department,level,created_by,created_at) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(institution_id,reg_no) DO UPDATE SET full_name=excluded.full_name,department=excluded.department,level=excluded.level")
-     .bind(id(),instId,name,reg,(s.department||"").trim(),String(s.level||"").trim(),user.id,now()).run();saved++}
+    await env.DB.prepare("INSERT INTO uni_students(id,institution_id,full_name,reg_no,department,level,created_by,created_at,email,fee_amount,amount_paid,clearance_status,fee_session) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(institution_id,reg_no) DO UPDATE SET full_name=excluded.full_name,department=excluded.department,level=excluded.level,email=COALESCE(excluded.email,uni_students.email)")
+     .bind(id(),instId,name,reg,(s.department||"").trim(),String(s.level||"").trim(),user.id,now(),(s.email||"").trim().toLowerCase()||null,Number(s.feeAmount||s.fee_amount||0),Number(s.amountPaid||s.amount_paid||0),s.clearanceStatus||s.clearance_status||"not_cleared",s.feeSession||s.fee_session||null).run();saved++}
    return json({ok:true,saved,skipped})}
+
+  // Fees / clearance for one student: Admin/HOD/Dean/Exam Officer
+  if(path.startsWith("/uni/students/")&&path.endsWith("/fees")&&req.method==="POST"){
+   if(!canApprove||!instId)return json({error:"Admin, HOD, Dean or Exam Officer only"},403);
+   const studentId=path.split("/").filter(Boolean)[2];
+   const st=await env.DB.prepare("SELECT * FROM uni_students WHERE id=? AND institution_id=?").bind(studentId,instId).first();
+   if(!st)return json({error:"Student not found"},404);
+   const fee=body.feeAmount===""||body.feeAmount==null?Number(st.fee_amount||0):Number(body.feeAmount);
+   const paid=body.amountPaid===""||body.amountPaid==null?Number(st.amount_paid||0):Number(body.amountPaid);
+   if(isNaN(fee)||isNaN(paid)||fee<0||paid<0)return json({error:"Enter valid Fee Amount and Amount Paid"},400);
+   let status=body.clearanceStatus||body.clearance_status||"";
+   if(!["cleared","not_cleared"].includes(status))status=(fee>0&&paid>=fee)?"cleared":"not_cleared";
+   await env.DB.prepare("UPDATE uni_students SET fee_amount=?,amount_paid=?,clearance_status=?,fee_session=?,fee_note=? WHERE id=?")
+    .bind(fee,paid,status,body.feeSession||st.fee_session||null,body.feeNote||st.fee_note||null,studentId).run();
+   const updated=await env.DB.prepare("SELECT * FROM uni_students WHERE id=?").bind(studentId).first();
+   await audit(env,instId,user.id,"student_fees_updated",`${st.reg_no} fee=${fee} paid=${paid} status=${status}`);
+   return json({ok:true,student:updated,fees:feeInfo(updated)})}
+
   if(path==="/uni/courses"&&req.method==="GET"){if(!isStaff||!instId)return json({error:"Staff only"},403);
    const r=await env.DB.prepare("SELECT c.*,(SELECT COUNT(*) FROM uni_scores s WHERE s.course_id=c.id) score_count,au.full_name approved_by_name,su.full_name submitted_by_name FROM uni_courses c LEFT JOIN users au ON au.id=c.approved_by LEFT JOIN users su ON su.id=c.submitted_by WHERE c.institution_id=? ORDER BY c.session DESC,c.semester,c.code").bind(instId).all();return json({ok:true,courses:r.results})}
   if(path==="/uni/courses"&&req.method==="POST"){if(!isLecturer||!instId)return json({error:"Lecturer only"},403);
@@ -260,31 +323,26 @@ export default{async fetch(req,env){
 
   if(path==="/uni/results"&&req.method==="GET"){if(!isStaff||!instId)return json({error:"Staff only"},403);
    const session=url.searchParams.get("session")||"",semester=url.searchParams.get("semester")||"";
-   const students=(await env.DB.prepare("SELECT * FROM uni_students WHERE institution_id=? ORDER BY full_name").bind(instId).all()).results;
+   const students=(await env.DB.prepare("SELECT * FROM uni_students WHERE institution_id=? ORDER BY reg_no").bind(instId).all()).results;
    const rows=(await env.DB.prepare("SELECT sc.*,c.code,c.title,c.credit_units,c.semester,c.session,c.approval_status FROM uni_scores sc JOIN uni_courses c ON c.id=sc.course_id WHERE sc.institution_id=?").bind(instId).all()).results;
    const out=students.map(st=>{const mine=rows.filter(r=>r.student_id===st.id);
     const sem=mine.filter(r=>(!session||r.session===session)&&(!semester||r.semester===semester));
     const approved=mine.filter(r=>r.approval_status==="approved");
     const gpa=calcGpa(sem),cgpa=calcGpa(mine),approvedCgpa=calcGpa(approved);
-    return{...st,scores:sem,allScores:mine,gpa,cgpa,approvedCgpa,degreeClass:classOf(cgpa),approvedClass:classOf(approvedCgpa)}});
+    return{...st,...feeInfo(st),fees:feeInfo(st),scores:sem,allScores:mine,gpa,cgpa,approvedCgpa,degreeClass:classOf(cgpa),approvedClass:classOf(approvedCgpa)}});
    return json({ok:true,students:out})}
 
-  if(path.startsWith("/uni/transcript/")&&req.method==="GET"){if(!isStaff||!instId)return json({error:"Staff only"},403);
+  if(path.startsWith("/uni/transcript/")&&req.method==="GET"){
    const studentId=path.split("/").filter(Boolean)[2];
    const st=await env.DB.prepare("SELECT * FROM uni_students WHERE id=? AND institution_id=?").bind(studentId,instId).first();
    if(!st)return json({error:"Student not found"},404);
-   const inst=await env.DB.prepare("SELECT name,type FROM institutions WHERE id=?").bind(instId).first();
-   const rows=(await env.DB.prepare("SELECT sc.*,c.code,c.title,c.credit_units,c.semester,c.session,c.approval_status,c.approved_at,c.approved_by,c.submitted_by,c.submitted_at,c.lecturer_id FROM uni_scores sc JOIN uni_courses c ON c.id=sc.course_id WHERE sc.institution_id=? AND sc.student_id=? AND c.approval_status='approved' ORDER BY c.session,c.semester,c.code").bind(instId,studentId).all()).results;
-   const groups={};
-   for(const r of rows){const k=r.session+"|"+r.semester;if(!groups[k])groups[k]={session:r.session,semester:r.semester,scores:[],gpa:0};groups[k].scores.push(r)}
-   for(const k in groups)groups[k].gpa=calcGpa(groups[k].scores);
-   const approverIds=[...new Set(rows.map(r=>r.approved_by).filter(Boolean))];
-   const lecturerIds=[...new Set(rows.map(r=>r.submitted_by||r.lecturer_id).filter(Boolean))];
-   let approvalAssets=[],lecturerAssets=[];
-   for(const aid of approverIds)approvalAssets.push(await assetsFor(env,instId,aid));
-   for(const lid of lecturerIds)lecturerAssets.push(await assetsFor(env,instId,lid));
-   const cgpa=calcGpa(rows);
-   return json({ok:true,institution:inst,student:st,semesters:Object.values(groups),cgpa,degreeClass:classOf(cgpa),approvalAssets,lecturerAssets,printedAt:now()})}
+   if(isLearner){
+    const mine=await findMyStudent(env,user);
+    if(!mine||mine.id!==st.id)return json({error:"You can only print your own transcript"},403);
+    const fees=feeInfo(st);
+    if(!fees.cleared)return json({error:`Clear your fees before printing transcript. Balance ₦${fees.balance.toLocaleString()}`,fees,canPrintTranscript:false},403);
+   }else if(!isStaff)return json({error:"Staff or student only"},403);
+   const data=await transcriptData(env,instId,st);data.canPrintTranscript=isStaff||data.fees.cleared;return json(data)}
 
   if(path==="/exams"&&req.method==="GET"){if(!user||!instId)return json({error:"Institution user only"},403);const q=isLearner||user.role==="parent"?"SELECT * FROM exams WHERE institution_id=? AND status='published' ORDER BY created_at DESC":"SELECT * FROM exams WHERE institution_id=? ORDER BY created_at DESC";
    const r=await env.DB.prepare(q).bind(instId).all();return json({ok:true,exams:r.results})}
