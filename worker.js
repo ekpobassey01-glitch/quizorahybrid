@@ -1,4 +1,4 @@
-// deploy 7 - University students, scores, GPA/CGPA + Roles + View As
+// deploy 8 - Transcript + HOD Approval + University GPA/CGPA
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type,Authorization","Access-Control-Allow-Methods":"GET,POST,PATCH,DELETE,OPTIONS"};
 const json=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{...cors,"Content-Type":"application/json"}});
 const id=()=>crypto.randomUUID(),now=()=>new Date().toISOString();
@@ -7,22 +7,28 @@ async function passHash(p){const s=id();return s+":"+await hash(s+p)}
 async function passOk(p,s){const[a,h]=s.split(":");return await hash(a+p)===h}
 async function auth(req,env){const t=(req.headers.get("Authorization")||"").replace("Bearer ","");if(!t)return null;return await env.DB.prepare("SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.status='active'").bind(await hash(t),now()).first()}
 async function audit(env,i,u,a,d=""){try{await env.DB.prepare("INSERT INTO audit_logs(id,institution_id,user_id,action,details,created_at) VALUES(?,?,?,?,?,?)").bind(id(),i,u,a,d,now()).run()}catch{}}
-async function extra(env){await env.DB.batch([
- env.DB.prepare("CREATE TABLE IF NOT EXISTS payments(id TEXT PRIMARY KEY,institution_id TEXT,amount REAL,method TEXT,reference TEXT,note TEXT,created_at TEXT)"),
- env.DB.prepare("CREATE TABLE IF NOT EXISTS announcements(id TEXT PRIMARY KEY,title TEXT,message TEXT,created_by TEXT,created_at TEXT)"),
- env.DB.prepare("CREATE TABLE IF NOT EXISTS uni_students(id TEXT PRIMARY KEY,institution_id TEXT,full_name TEXT,reg_no TEXT,department TEXT,level TEXT,created_by TEXT,created_at TEXT,UNIQUE(institution_id,reg_no))"),
- env.DB.prepare("CREATE TABLE IF NOT EXISTS uni_courses(id TEXT PRIMARY KEY,institution_id TEXT,code TEXT,title TEXT,credit_units REAL,semester TEXT,session TEXT,level TEXT,department TEXT,lecturer_id TEXT,created_at TEXT,UNIQUE(institution_id,code,session,semester))"),
- env.DB.prepare("CREATE TABLE IF NOT EXISTS uni_scores(id TEXT PRIMARY KEY,institution_id TEXT,student_id TEXT,course_id TEXT,ca_score REAL,exam_score REAL,total_score REAL,grade TEXT,grade_point REAL,created_by TEXT,created_at TEXT,updated_at TEXT,UNIQUE(student_id,course_id))")])}
+async function extra(env){
+ await env.DB.batch([
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS payments(id TEXT PRIMARY KEY,institution_id TEXT,amount REAL,method TEXT,reference TEXT,note TEXT,created_at TEXT)"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS announcements(id TEXT PRIMARY KEY,title TEXT,message TEXT,created_by TEXT,created_at TEXT)"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS uni_students(id TEXT PRIMARY KEY,institution_id TEXT,full_name TEXT,reg_no TEXT,department TEXT,level TEXT,created_by TEXT,created_at TEXT,UNIQUE(institution_id,reg_no))"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS uni_courses(id TEXT PRIMARY KEY,institution_id TEXT,code TEXT,title TEXT,credit_units REAL,semester TEXT,session TEXT,level TEXT,department TEXT,lecturer_id TEXT,created_at TEXT,approval_status TEXT DEFAULT 'draft',submitted_by TEXT,submitted_at TEXT,approved_by TEXT,approved_at TEXT,approval_note TEXT,UNIQUE(institution_id,code,session,semester))"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS uni_scores(id TEXT PRIMARY KEY,institution_id TEXT,student_id TEXT,course_id TEXT,ca_score REAL,exam_score REAL,total_score REAL,grade TEXT,grade_point REAL,created_by TEXT,created_at TEXT,updated_at TEXT,UNIQUE(student_id,course_id))")]);
+ const cols=["approval_status TEXT DEFAULT 'draft'","submitted_by TEXT","submitted_at TEXT","approved_by TEXT","approved_at TEXT","approval_note TEXT"];
+ for(const c of cols){try{await env.DB.prepare("ALTER TABLE uni_courses ADD COLUMN "+c).run()}catch{}}
+ try{await env.DB.prepare("UPDATE uni_courses SET approval_status='draft' WHERE approval_status IS NULL").run()}catch{}
+}
 async function makeSession(env,uid){const token=id()+id();await env.DB.prepare("INSERT INTO sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)").bind(id(),uid,await hash(token),new Date(Date.now()+7*864e5).toISOString(),now()).run();return token}
 const pub=u=>({id:u.id,fullName:u.full_name,email:u.email,role:u.role,institutionId:u.institution_id});
 function gradeOf(t){t=Number(t);if(t>=70)return["A",5];if(t>=60)return["B",4];if(t>=50)return["C",3];if(t>=45)return["D",2];if(t>=40)return["E",1];return["F",0]}
 function classOf(c){if(c>=4.5)return"First Class";if(c>=3.5)return"Second Class Upper";if(c>=2.4)return"Second Class Lower";if(c>=1.5)return"Third Class";if(c>=1)return"Pass";return"Fail"}
+function calcGpa(a){const cu=a.reduce((x,r)=>x+Number(r.credit_units),0),qp=a.reduce((x,r)=>x+Number(r.credit_units)*Number(r.grade_point),0);return cu?Math.round(qp/cu*100)/100:0}
 
 export default{async fetch(req,env){
  if(req.method==="OPTIONS")return new Response(null,{headers:cors});
  const url=new URL(req.url),path=url.pathname;let body={};if(req.method!=="GET")try{body=await req.json()}catch{}
  try{
-  if(path==="/"||path==="/health")return json({ok:true,service:"QuizoraHybrid API",version:7});
+  if(path==="/"||path==="/health")return json({ok:true,service:"QuizoraHybrid API",version:8});
   await extra(env);
 
   if(path==="/setup/super-admin"&&req.method==="POST"){
@@ -43,8 +49,7 @@ export default{async fetch(req,env){
   if(user&&!user.institution_id&&user.role!=="super_admin"){
    let inst=await env.DB.prepare("SELECT id FROM institutions WHERE lower(email)=lower(?) ORDER BY created_at DESC").bind(user.email).first();
    if(!inst&&user.role==="institution_admin")inst=await env.DB.prepare("SELECT id FROM institutions ORDER BY created_at ASC").first();
-   if(inst){await env.DB.prepare("UPDATE users SET institution_id=? WHERE id=?").bind(inst.id,user.id).run();user.institution_id=inst.id}
-  }
+   if(inst){await env.DB.prepare("UPDATE users SET institution_id=? WHERE id=?").bind(inst.id,user.id).run();user.institution_id=inst.id}}
 
   if(path==="/auth/me"){if(!user)return json({error:"Unauthorized"},401);return json({ok:true,user:pub(user)})}
   if(path==="/announcements"&&req.method==="GET"){if(!user)return json({error:"Unauthorized"},401);
@@ -151,6 +156,7 @@ export default{async fetch(req,env){
   const managers=["institution_admin","proprietor","principal","provost","vc","super_admin"];
   const academic=["dean","hod","exam_officer"];
   const canManageUsers=user&&[...managers,...academic].includes(user.role);
+  const canApprove=user&&[...managers,...academic].includes(user.role);
   const isStaff=user&&[...managers,...academic,"teacher","lecturer","invigilator"].includes(user.role);
   const isLecturer=user&&[...managers,...academic,"lecturer","teacher"].includes(user.role);
   const isLearner=user&&["student","candidate"].includes(user.role);
@@ -173,7 +179,7 @@ export default{async fetch(req,env){
   if(path==="/subjects"&&req.method==="GET"){const r=await env.DB.prepare("SELECT * FROM subjects WHERE institution_id=? ORDER BY name").bind(instId).all();return json({ok:true,subjects:r.results})}
   if(path==="/subjects"&&req.method==="POST"){if(!canManageUsers||!instId)return json({error:"Admin only"},403);const sid=id();await env.DB.prepare("INSERT INTO subjects(id,institution_id,name,created_at) VALUES(?,?,?,?)").bind(sid,instId,body.name,now()).run();return json({ok:true,id:sid})}
 
-  // ===== UNIVERSITY RESULTS =====
+  // ===== UNIVERSITY RESULTS + APPROVAL + TRANSCRIPT =====
   if(path==="/uni/students"&&req.method==="GET"){if(!isStaff||!instId)return json({error:"Staff only"},403);
    const r=await env.DB.prepare("SELECT * FROM uni_students WHERE institution_id=? ORDER BY department,level,full_name").bind(instId).all();return json({ok:true,students:r.results})}
   if(path==="/uni/students"&&req.method==="POST"){if(!isLecturer||!instId)return json({error:"Lecturer only"},403);
@@ -184,17 +190,39 @@ export default{async fetch(req,env){
      .bind(id(),instId,name,reg,(s.department||"").trim(),String(s.level||"").trim(),user.id,now()).run();saved++}
    return json({ok:true,saved,skipped})}
   if(path==="/uni/courses"&&req.method==="GET"){if(!isStaff||!instId)return json({error:"Staff only"},403);
-   const r=await env.DB.prepare("SELECT * FROM uni_courses WHERE institution_id=? ORDER BY session DESC,semester,code").bind(instId).all();return json({ok:true,courses:r.results})}
+   const r=await env.DB.prepare("SELECT c.*,(SELECT COUNT(*) FROM uni_scores s WHERE s.course_id=c.id) score_count FROM uni_courses c WHERE c.institution_id=? ORDER BY c.session DESC,c.semester,c.code").bind(instId).all();return json({ok:true,courses:r.results})}
   if(path==="/uni/courses"&&req.method==="POST"){if(!isLecturer||!instId)return json({error:"Lecturer only"},403);
    if(!body.code||!body.creditUnits)return json({error:"Course code and credit units required"},400);
    const cid=id();
-   await env.DB.prepare("INSERT INTO uni_courses(id,institution_id,code,title,credit_units,semester,session,level,department,lecturer_id,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(institution_id,code,session,semester) DO UPDATE SET title=excluded.title,credit_units=excluded.credit_units,level=excluded.level,department=excluded.department")
+   await env.DB.prepare("INSERT INTO uni_courses(id,institution_id,code,title,credit_units,semester,session,level,department,lecturer_id,created_at,approval_status) VALUES(?,?,?,?,?,?,?,?,?,?,?,'draft') ON CONFLICT(institution_id,code,session,semester) DO UPDATE SET title=excluded.title,credit_units=excluded.credit_units,level=excluded.level,department=excluded.department")
     .bind(cid,instId,body.code.trim().toUpperCase(),(body.title||"").trim(),Number(body.creditUnits),body.semester||"First",body.session||"2025/2026",String(body.level||""),(body.department||"").trim(),user.id,now()).run();
    const c=await env.DB.prepare("SELECT * FROM uni_courses WHERE institution_id=? AND code=? AND session=? AND semester=?").bind(instId,body.code.trim().toUpperCase(),body.session||"2025/2026",body.semester||"First").first();
    return json({ok:true,course:c})}
+
+  if(path.startsWith("/uni/courses/")&&req.method==="POST"){
+   const p=path.split("/").filter(Boolean),courseId=p[2],action=p[3];
+   const course=await env.DB.prepare("SELECT * FROM uni_courses WHERE id=? AND institution_id=?").bind(courseId,instId).first();
+   if(!course)return json({error:"Course not found"},404);
+   if(action==="submit"){
+    if(!isLecturer)return json({error:"Lecturer only"},403);
+    const cnt=await env.DB.prepare("SELECT COUNT(*) c FROM uni_scores WHERE course_id=?").bind(courseId).first();
+    if(!cnt.c)return json({error:"Enter scores before submitting"},400);
+    await env.DB.prepare("UPDATE uni_courses SET approval_status='pending',submitted_by=?,submitted_at=?,approval_note=NULL WHERE id=?").bind(user.id,now(),courseId).run();
+    await audit(env,instId,user.id,"results_submitted",course.code);
+    return json({ok:true,status:"pending"})}
+   if(action==="approve"||action==="reject"){
+    if(!canApprove)return json({error:"HOD, Dean, Exam Officer or Admin only"},403);
+    if(course.approval_status!=="pending")return json({error:"Result is not pending approval. Current: "+course.approval_status},400);
+    const st=action==="approve"?"approved":"rejected";
+    await env.DB.prepare("UPDATE uni_courses SET approval_status=?,approved_by=?,approved_at=?,approval_note=? WHERE id=?").bind(st,user.id,now(),body.note||null,courseId).run();
+    await audit(env,instId,user.id,"results_"+st,course.code+" "+(body.note||""));
+    return json({ok:true,status:st})}
+   return json({error:"Unknown action"},404)}
+
   if(path==="/uni/scores"&&req.method==="POST"){if(!isLecturer||!instId)return json({error:"Lecturer only"},403);
    const course=await env.DB.prepare("SELECT * FROM uni_courses WHERE id=? AND institution_id=?").bind(body.courseId,instId).first();
    if(!course)return json({error:"Course not found"},404);
+   if(course.approval_status==="approved"&&!canApprove)return json({error:"Approved result is locked. Ask HOD to reject/unlock first"},403);
    const list=Array.isArray(body.scores)?body.scores:[body];let saved=0;
    for(const s of list){let ca=s.caScore===""||s.caScore==null?null:Number(s.caScore),ex=s.examScore===""||s.examScore==null?null:Number(s.examScore);
     let total=s.totalScore===""||s.totalScore==null?(ca||0)+(ex||0):Number(s.totalScore);
@@ -202,17 +230,31 @@ export default{async fetch(req,env){
     const[g,gp]=gradeOf(total);
     await env.DB.prepare("INSERT INTO uni_scores(id,institution_id,student_id,course_id,ca_score,exam_score,total_score,grade,grade_point,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(student_id,course_id) DO UPDATE SET ca_score=excluded.ca_score,exam_score=excluded.exam_score,total_score=excluded.total_score,grade=excluded.grade,grade_point=excluded.grade_point,updated_at=excluded.updated_at")
      .bind(id(),instId,s.studentId,course.id,ca,ex,total,g,gp,user.id,now(),now()).run();saved++}
-   return json({ok:true,saved})}
+   await env.DB.prepare("UPDATE uni_courses SET approval_status='draft' WHERE id=?").bind(course.id).run();
+   return json({ok:true,saved,status:"draft"})}
+
   if(path==="/uni/results"&&req.method==="GET"){if(!isStaff||!instId)return json({error:"Staff only"},403);
    const session=url.searchParams.get("session")||"",semester=url.searchParams.get("semester")||"";
    const students=(await env.DB.prepare("SELECT * FROM uni_students WHERE institution_id=? ORDER BY full_name").bind(instId).all()).results;
-   const rows=(await env.DB.prepare("SELECT sc.*,c.code,c.title,c.credit_units,c.semester,c.session FROM uni_scores sc JOIN uni_courses c ON c.id=sc.course_id WHERE sc.institution_id=?").bind(instId).all()).results;
+   const rows=(await env.DB.prepare("SELECT sc.*,c.code,c.title,c.credit_units,c.semester,c.session,c.approval_status FROM uni_scores sc JOIN uni_courses c ON c.id=sc.course_id WHERE sc.institution_id=?").bind(instId).all()).results;
    const out=students.map(st=>{const mine=rows.filter(r=>r.student_id===st.id);
     const sem=mine.filter(r=>(!session||r.session===session)&&(!semester||r.semester===semester));
-    const calc=a=>{const cu=a.reduce((x,r)=>x+Number(r.credit_units),0),qp=a.reduce((x,r)=>x+Number(r.credit_units)*Number(r.grade_point),0);return cu?Math.round(qp/cu*100)/100:0};
-    const gpa=calc(sem),cgpa=calc(mine);
-    return{...st,scores:sem,allScores:mine,gpa,cgpa,degreeClass:classOf(cgpa)}});
+    const approved=mine.filter(r=>r.approval_status==="approved");
+    const gpa=calcGpa(sem),cgpa=calcGpa(mine),approvedCgpa=calcGpa(approved);
+    return{...st,scores:sem,allScores:mine,gpa,cgpa,approvedCgpa,degreeClass:classOf(cgpa),approvedClass:classOf(approvedCgpa)}});
    return json({ok:true,students:out})}
+
+  if(path.startsWith("/uni/transcript/")&&req.method==="GET"){if(!isStaff||!instId)return json({error:"Staff only"},403);
+   const studentId=path.split("/").filter(Boolean)[2];
+   const st=await env.DB.prepare("SELECT * FROM uni_students WHERE id=? AND institution_id=?").bind(studentId,instId).first();
+   if(!st)return json({error:"Student not found"},404);
+   const inst=await env.DB.prepare("SELECT name,type FROM institutions WHERE id=?").bind(instId).first();
+   const rows=(await env.DB.prepare("SELECT sc.*,c.code,c.title,c.credit_units,c.semester,c.session,c.approval_status,c.approved_at FROM uni_scores sc JOIN uni_courses c ON c.id=sc.course_id WHERE sc.institution_id=? AND sc.student_id=? AND c.approval_status='approved' ORDER BY c.session,c.semester,c.code").bind(instId,studentId).all()).results;
+   const groups={};
+   for(const r of rows){const k=r.session+"|"+r.semester;if(!groups[k])groups[k]={session:r.session,semester:r.semester,scores:[],gpa:0};groups[k].scores.push(r)}
+   for(const k in groups)groups[k].gpa=calcGpa(groups[k].scores);
+   const cgpa=calcGpa(rows);
+   return json({ok:true,institution:inst,student:st,semesters:Object.values(groups),cgpa,degreeClass:classOf(cgpa),printedAt:now()})}
 
   if(path==="/exams"&&req.method==="GET"){if(!user||!instId)return json({error:"Institution user only"},403);const q=isLearner||user.role==="parent"?"SELECT * FROM exams WHERE institution_id=? AND status='published' ORDER BY created_at DESC":"SELECT * FROM exams WHERE institution_id=? ORDER BY created_at DESC";
    const r=await env.DB.prepare(q).bind(instId).all();return json({ok:true,exams:r.results})}
