@@ -9,14 +9,15 @@ header{padding:14px 5%;display:flex;justify-content:space-between;align-items:ce
 section{padding:14px 5%}.form{max-width:900px;margin:auto;background:linear-gradient(145deg,#10294f,#071426);border:1px solid #d4af3788;padding:22px;border-radius:18px}
 input,select,textarea{width:100%;padding:14px;margin:7px 0;border-radius:10px;border:2px solid #d4af37;font-size:16px;color:#111;background:#fff}
 .btn{background:linear-gradient(135deg,#ffe082,#d4af37,#9a7200);color:#211600;padding:13px 20px;border-radius:10px;font-weight:900;border:0;margin:7px 4px 0 0;cursor:pointer}
-.btn:disabled{opacity:.5}.btn2{background:#fff}.btnRed{background:#ffb3b3}.btnGreen{background:#b7f0b7}.hidden{display:none}.msg{color:#ffe082;font-weight:700;white-space:pre-wrap}
+.btn:disabled{opacity:.45}.btn2{background:#fff}.btnRed{background:#ffb3b3}.btnGreen{background:#b7f0b7}.hidden{display:none}.msg{color:#ffe082;font-weight:700;white-space:pre-wrap}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:11px;padding:16px 5%}.tile{padding:19px;border-radius:15px;text-align:center;font-weight:900;background:linear-gradient(145deg,#1b3a68,#0a1d38);border:1px solid #ffd95e55}
 footer{text-align:center;padding:22px}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.cal div{padding:8px 1px;background:#fff2;border-radius:8px}.cal .today{background:#d4af37;color:#000;font-weight:900}
 table{width:100%;border-collapse:collapse;background:#fff;color:#111;font-size:14px}th,td{border:1px solid #ccc;padding:8px;text-align:left;vertical-align:top}th{background:#d4af37}
-.scroll{overflow-x:auto;margin:10px 0}.scoreInput{padding:8px;margin:0;min-width:70px}.totalInput{background:#fff8d6;font-weight:900}
+.scroll{overflow-x:auto;margin:10px 0}.scoreInput{padding:8px;margin:0;min-width:90px}.totalInput{background:#fff8d6;font-weight:900}
 .card{background:#ffffff14;border:1px solid #ffd95e55;border-radius:14px;padding:15px;margin:15px 0}
-.badge{display:inline-block;padding:4px 9px;border-radius:20px;font-weight:900;background:#eee;color:#111}
+.badge{display:inline-block;padding:4px 9px;border-radius:20px;font-weight:900;background:#eee;color:#111}.ok{background:#b7f0b7}.bad{background:#ffb3b3}
 .preview{background:#fff;border-radius:10px;padding:10px;margin:8px 0;color:#111;text-align:center}.preview img{max-width:220px;max-height:120px;object-fit:contain}
+.big{font-size:20px;font-weight:900;color:#ffe082}
 </style></head><body>
 <div id="viewBanner" class="hidden"></div>
 <header><div style="display:flex;gap:11px;align-items:center"><div class="q">Q</div><div class="logo">QUIZORA<span>HYBRID</span></div></div><div id="clock"></div></header>
@@ -43,6 +44,13 @@ table{width:100%;border-collapse:collapse;background:#fff;color:#111;font-size:1
 <h3 id="calTitle"></h3><div id="calendar" class="cal"></div>
 <div id="annBox"></div>
 
+<div id="studentBox" class="hidden">
+<div class="card"><h2>🎓 My Student Portal</h2><div id="myPortal">Loading...</div>
+<button class="btn" onclick="loadStudentPortal()">Refresh My Result</button>
+<button class="btn btnGreen" id="myPrintBtn" onclick="printMyTranscript()">🖨 Print My Transcript</button>
+<p class="msg" id="myMsg"></p></div>
+</div>
+
 <div id="manageBox" class="hidden">
 <h3>Add Class / Department Level</h3><input id="className" placeholder="e.g. JSS1A or 100 Level"><button class="btn" onclick="addClass()">Add Class</button><ul id="classList"></ul>
 <h3>Add Subject / Course</h3><input id="subjectName" placeholder="e.g. Mathematics or CSC101"><button class="btn" onclick="addSubject()">Add Subject</button><ul id="subjectList"></ul>
@@ -54,6 +62,9 @@ table{width:100%;border-collapse:collapse;background:#fff;color:#111;font-size:1
 <option value="hod">HOD</option><option value="dean">Dean</option><option value="exam_officer">Exam Officer</option><option value="principal">Principal</option>
 <option value="proprietor">Proprietor</option><option value="provost">Provost</option><option value="vc">Vice Chancellor</option>
 <option value="institution_admin">Institution Admin</option><option value="invigilator">Invigilator</option><option value="parent">Parent</option></select>
+<input id="newReg" placeholder="Student Registration No e.g. UNI/2026/001 (for Student only)">
+<input id="newDept" placeholder="Student Department e.g. Computer Science (for Student only)">
+<input id="newLevel" placeholder="Student Level e.g. 100 (for Student only)">
 <button class="btn" id="createUserBtn" onclick="addUser()">Create User</button>
 <p class="msg" id="userMsg"></p><ul id="userList"></ul></div>
 
@@ -112,6 +123,10 @@ table{width:100%;border-collapse:collapse;background:#fff;color:#111;font-size:1
 <button class="btn" onclick="loadUniResults()">Calculate GPA & CGPA</button>
 <button class="btn btn2" onclick="downloadResults()">Download CSV</button>
 <div class="scroll" id="uniResultsBox"></div></div>
+
+<div class="card"><h3>7. 💰 Fees / Clearance</h3>
+<p>Admin/HOD only: enter Fee Amount and Amount Paid, then Save Fees. Balance generates automatically. Student cannot print transcript until Cleared or Balance = ₦0.</p>
+<div class="scroll" id="feeBox"></div><p class="msg" id="feeMsg"></p></div>
 </div>
 
 <div id="examBox" class="hidden"><h3>Create Exam</h3>
@@ -127,6 +142,7 @@ const API="https://quizorahybrid-api.ekpobassey01.workers.dev",$=i=>document.get
 let uniStudents=[],uniCourses=[],uniResultsData=[];
 const roleName=r=>({super_admin:"Super Admin",institution_admin:"Institution Admin",proprietor:"Proprietor",principal:"Principal",provost:"Provost",vc:"Vice Chancellor",dean:"Dean",hod:"HOD",exam_officer:"Exam Officer",teacher:"Teacher",lecturer:"Lecturer",invigilator:"Invigilator",student:"Student",candidate:"Candidate",parent:"Parent"}[r]||r);
 const managers=["institution_admin","proprietor","principal","provost","vc"],academic=["dean","hod","exam_officer"],staff=[...managers,...academic,"teacher","lecturer","invigilator"];
+const money=n=>"₦"+Number(n||0).toLocaleString();
 setInterval(()=>$("clock").textContent=new Date().toLocaleString("en-NG",{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}),1000);
 async function req(p,m="GET",b){const r=await fetch(API+p,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.getItem("qh_token")||"")},body:b?JSON.stringify(b):undefined});const t=await r.text();try{return JSON.parse(t)}catch{return{ok:false,error:"Server error "+r.status+": "+t.slice(0,120)}}}
 function me(){try{return JSON.parse(localStorage.getItem("qh_user"))}catch{return null}}
@@ -149,25 +165,52 @@ for(let d=1;d<=days;d++)h+=`<div class="${d===n.getDate()?"today":""}">${d}</div
 async function loadDashboard(){const u=me();if(!u||!localStorage.getItem("qh_token"))return;
 if(u.role==="super_admin"&&!localStorage.getItem("qh_super_token"))return location.href="super-admin.html";
 $("guestBox").classList.add("hidden");$("dashBox").classList.remove("hidden");calendar();
-$("welcome").textContent=u.fullName+" • "+roleName(u.role);
+$("welcome").textContent=u.fullName+" • "+roleName(u.role)+(u.regNo?" • "+u.regNo:"");
 if(localStorage.getItem("qh_super_token")){$("backBtn").classList.remove("hidden");
 $("viewBanner").classList.remove("hidden");$("viewBanner").innerHTML=`👁 VIEWING AS ${esc(u.fullName)} (${roleName(u.role)}) <button class="btn" onclick="backToAdmin()">Back to Super Admin</button>`}
-const canManage=[...managers,...academic].includes(u.role),isStaff=staff.includes(u.role);
+const canManage=[...managers,...academic].includes(u.role),isStaff=staff.includes(u.role),isLearner=["student","candidate"].includes(u.role);
 $("manageBox").classList.toggle("hidden",!canManage);
 $("examBox").classList.toggle("hidden",!isStaff);
 $("resultBox").classList.toggle("hidden",!isStaff);
 $("uniBox").classList.toggle("hidden",!isStaff);
+$("studentBox").classList.toggle("hidden",!isLearner);
 $("sealBox").classList.toggle("hidden",!canApprove());
 const d=await req("/dashboard");if(!d.ok)return $("dashMsg").textContent=d.error||"";
 $("dashMsg").textContent=d.institution.name+" | Expires "+new Date(d.institution.subscription_expiry).toLocaleDateString();
-$("stats").innerHTML=`Students: ${d.stats.students}/${d.institution.student_limit}<br>University Students: ${d.stats.uniStudents||0}<br>Teachers/Lecturers: ${d.stats.teachers}<br>Classes: ${d.stats.classes}<br>Subjects/Courses: ${d.stats.subjects}<br>Exams: ${d.stats.exams}`;
+$("stats").innerHTML=isLearner?"":`Students: ${d.stats.students}/${d.institution.student_limit}<br>University Students: ${d.stats.uniStudents||0}<br>Teachers/Lecturers: ${d.stats.teachers}<br>Classes: ${d.stats.classes}<br>Subjects/Courses: ${d.stats.subjects}<br>Exams: ${d.stats.exams}`;
 const a=await req("/announcements");$("annBox").innerHTML=(a.announcements||[]).map(x=>`<p>📢 <b>${esc(x.title)}</b><br>${esc(x.message)}</p>`).join("");
 if(canManage){const c=await req("/classes");$("classList").innerHTML=(c.classes||[]).map(x=>`<li>${esc(x.name)}</li>`).join("");
 const s=await req("/subjects");$("subjectList").innerHTML=(s.subjects||[]).map(x=>`<li>${esc(x.name)}</li>`).join("");
-const us=await req("/users");$("userList").innerHTML=(us.users||[]).map(x=>`<li>${esc(x.full_name)} (${roleName(x.role)}) - ${esc(x.email)}</li>`).join("")}
+const us=await req("/users");$("userList").innerHTML=(us.users||[]).map(x=>`<li>${esc(x.full_name)} (${roleName(x.role)}) - ${esc(x.email)}${x.reg_no?" - "+esc(x.reg_no):""}</li>`).join("")}
 if(isStaff)await loadUni();
+if(isLearner)await loadStudentPortal();
 const e=await req("/exams");$("examList").innerHTML=(e.exams||[]).map(x=>`<li>${esc(x.title)} - ${esc(x.status)} ${isStaff&&x.status!=="published"?`<button class="btn" onclick="publishExam('${x.id}')">Publish</button>`:""}</li>`).join("")||"<li>No exam yet</li>";
 if(isStaff){const r=await req("/results");$("resultList").innerHTML=(r.results||[]).map(x=>`<li>${esc(x.student_name)}: ${x.score}/${x.total_marks} (${esc(x.exam_title)})</li>`).join("")||"<li>No result yet</li>"}}
+
+async function loadStudentPortal(){
+const d=await req("/student/me");
+if(!d.ok){$("myPortal").innerHTML=`<p class="msg">❌ ${esc(d.error)}</p>`;$("myPrintBtn").disabled=true;return}
+const s=d.student,f=d.fees;
+$("myPrintBtn").disabled=!d.canPrintTranscript;
+$("myMsg").textContent=d.canPrintTranscript?"✅ Cleared. You can print your transcript.":`🔒 Transcript locked. Clear your fees. Balance: ${money(f.balance)}`;
+let rows=(d.semesters||[]).map(g=>`<h3>${esc(g.session)} - ${esc(g.semester)} Semester &nbsp; GPA: ${Number(g.gpa).toFixed(2)}</h3>
+<div class="scroll"><table><tr><th>Code</th><th>Course</th><th>Units</th><th>CA</th><th>Exam</th><th>Total</th><th>Grade</th></tr>
+${g.scores.map(x=>`<tr><td>${esc(x.code)}</td><td>${esc(x.title)}</td><td>${x.credit_units}</td><td>${x.ca_score??"-"}</td><td>${x.exam_score??"-"}</td><td><b>${x.total_score}</b></td><td><b>${esc(x.grade)}</b></td></tr>`).join("")}</table></div>`).join("");
+if(!rows)rows="<p>No HOD-approved result yet.</p>";
+$("myPortal").innerHTML=`
+<p><b>Name:</b> ${esc(s.full_name)}<br><b>Reg No:</b> ${esc(s.reg_no)}<br><b>Department:</b> ${esc(s.department||"")}<br><b>Level:</b> ${esc(s.level||"")}</p>
+<div class="card"><h3>💰 Fees / Clearance</h3>
+<p>Fee: <b>${money(f.feeAmount)}</b><br>Paid: <b>${money(f.amountPaid)}</b><br>Balance: <span class="big">${money(f.balance)}</span><br>
+Status: <span class="badge ${f.cleared?"ok":"bad"}">${f.cleared?"CLEARED":"NOT CLEARED"}</span></p></div>
+${rows}
+<p class="big">CGPA: ${Number(d.cgpa).toFixed(2)} &nbsp; Class: ${esc(d.degreeClass)}</p>`;
+}
+async function printMyTranscript(){
+const d=await req("/student/transcript");
+if(!d.ok)return alert("❌ "+d.error);
+if(!d.semesters.length)return alert("No APPROVED result yet.");
+openTranscript(d);
+}
 
 function imageToDataUrl(file){return new Promise((resolve,reject)=>{
 const img=new Image(),url=URL.createObjectURL(file);
@@ -197,7 +240,26 @@ const c=await req("/uni/courses");uniCourses=c.courses||[];
 const old=$("scoreCourse").value;
 $("scoreCourse").innerHTML=uniCourses.length?uniCourses.map(x=>`<option value="${x.id}">${esc(x.code)} - ${esc(x.title)} (${x.credit_units} units, ${esc(x.semester)}, ${esc(x.session)}) [${esc(x.approval_status||"draft")}]</option>`).join(""):'<option value="">No course yet. Add course first</option>';
 if(old&&uniCourses.some(x=>x.id===old))$("scoreCourse").value=old;
-await loadUniResults();renderScoreTable();renderApprovals();
+await loadUniResults();renderScoreTable();renderApprovals();renderFees();
+}
+function renderFees(){
+if(!uniStudents.length){$("feeBox").innerHTML="<p>No student yet.</p>";return}
+const dis=canApprove()?"":"disabled";
+$("feeBox").innerHTML=`<table><tr><th>S/N</th><th>Reg No</th><th>Student</th><th>Fee Amount ₦</th><th>Amount Paid ₦</th><th>Balance</th><th>Clearance</th><th>Action</th></tr>`+
+uniStudents.map((s,i)=>{const fee=Number(s.fee_amount??s.feeAmount??0),paid=Number(s.amount_paid??s.amountPaid??0),bal=Math.max(0,fee-paid),cleared=s.cleared||s.clearance_status==="cleared"||(fee>0&&bal<=0);
+return `<tr><td>${i+1}</td><td><b>${esc(s.reg_no)}</b></td><td>${esc(s.full_name)}<br>${esc(s.email||"")}</td>
+<td><input class="scoreInput" type="number" min="0" id="fee_${s.id}" value="${fee||""}" placeholder="50000" ${dis}></td>
+<td><input class="scoreInput" type="number" min="0" id="paid_${s.id}" value="${paid||""}" placeholder="30000" ${dis}></td>
+<td><b>${money(bal)}</b></td>
+<td><select class="scoreInput" id="clear_${s.id}" ${dis}><option value="not_cleared" ${!cleared?"selected":""}>Not Cleared</option><option value="cleared" ${cleared?"selected":""}>Cleared</option></select>
+<br><span class="badge ${cleared?"ok":"bad"}">${cleared?"CLEARED":"NOT CLEARED"}</span></td>
+<td>${canApprove()?`<button class="btn" onclick="saveFees('${s.id}')">Save Fees</button>`:"Admin/HOD only"}</td></tr>`}).join("")+"</table>";
+}
+async function saveFees(studentId){
+const d=await req(`/uni/students/${studentId}/fees`,"POST",{feeAmount:$("fee_"+studentId).value,amountPaid:$("paid_"+studentId).value,clearanceStatus:$("clear_"+studentId).value,feeSession:"2025/2026"});
+if(!d.ok)return alert("❌ "+d.error);
+$("feeMsg").textContent=`✅ Saved. Balance ${money(d.fees.balance)} - ${d.fees.cleared?"CLEARED":"NOT CLEARED"}`;
+alert($("feeMsg").textContent);await loadUni();
 }
 function renderApprovals(){
 if(!uniCourses.length){$("approvalBox").innerHTML="<p>No course yet.</p>";return}
@@ -275,17 +337,21 @@ const q=new URLSearchParams();if($("filterSession").value.trim())q.set("session"
 if($("filterSemester").value)q.set("semester",$("filterSemester").value);
 const d=await req("/uni/results?"+q.toString());uniResultsData=sortByReg(d.students||[]);
 if(!uniResultsData.length){$("uniResultsBox").innerHTML="<p>No result yet.</p>";return}
-$("uniResultsBox").innerHTML=`<table><tr><th>S/N</th><th>Reg No</th><th>Student</th><th>Courses & Grades</th><th>GPA</th><th>CGPA</th><th>Approved CGPA</th><th>Transcript</th></tr>`+
-uniResultsData.map((s,i)=>`<tr><td>${i+1}</td><td><b>${esc(s.reg_no)}</b></td><td>${esc(s.full_name)}</td>
+$("uniResultsBox").innerHTML=`<table><tr><th>S/N</th><th>Reg No</th><th>Student</th><th>Courses & Grades</th><th>GPA</th><th>CGPA</th><th>Approved CGPA</th><th>Fees</th><th>Transcript</th></tr>`+
+uniResultsData.map((s,i)=>{const f=s.fees||{};return `<tr><td>${i+1}</td><td><b>${esc(s.reg_no)}</b></td><td>${esc(s.full_name)}</td>
 <td>${(s.scores||[]).map(x=>`${esc(x.code)}: ${x.total_score} (${x.grade}) [${esc(x.approval_status||"draft")}]`).join("<br>")||"No score"}</td>
 <td><b>${Number(s.gpa).toFixed(2)}</b></td><td><b>${Number(s.cgpa).toFixed(2)}</b><br>${esc(s.degreeClass)}</td>
 <td><b>${Number(s.approvedCgpa||0).toFixed(2)}</b><br>${esc(s.approvedClass||"")}</td>
-<td><button class="btn" onclick="printTranscript('${s.id}')">🖨 Print Transcript</button></td></tr>`).join("")+"</table>";
+<td>Fee ${money(f.feeAmount)}<br>Paid ${money(f.amountPaid)}<br>Bal <b>${money(f.balance)}</b><br><span class="badge ${f.cleared?"ok":"bad"}">${f.cleared?"CLEARED":"NOT CLEARED"}</span></td>
+<td><button class="btn" onclick="printTranscript('${s.id}')">🖨 Print Transcript</button></td></tr>`}).join("")+"</table>";
 }
 async function printTranscript(studentId){
 const d=await req("/uni/transcript/"+studentId);
 if(!d.ok)return alert("❌ "+d.error);
 if(!d.semesters.length)return alert("No APPROVED result yet. Lecturer must Submit, HOD must Approve first.");
+openTranscript(d);
+}
+function openTranscript(d){
 const s=d.student;
 let body=d.semesters.map(g=>`<h3>${esc(g.session)} - ${esc(g.semester)} Semester &nbsp; GPA: ${Number(g.gpa).toFixed(2)}</h3>
 <table><tr><th>Course Code</th><th>Course Title</th><th>Units</th><th>CA</th><th>Exam</th><th>Total</th><th>Grade</th><th>Point</th></tr>
@@ -310,18 +376,21 @@ ${body}
 w.document.close();
 }
 function downloadResults(){
-let csv="reg_no,full_name,department,level,gpa,cgpa,approved_cgpa,class\n"+uniResultsData.map(s=>[s.reg_no,s.full_name,s.department||"",s.level||"",s.gpa,s.cgpa,s.approvedCgpa,s.degreeClass].map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
+let csv="reg_no,full_name,department,level,gpa,cgpa,approved_cgpa,class,fee,paid,balance,cleared\n"+uniResultsData.map(s=>[s.reg_no,s.full_name,s.department||"",s.level||"",s.gpa,s.cgpa,s.approvedCgpa,s.degreeClass,s.fees?.feeAmount||0,s.fees?.amountPaid||0,s.fees?.balance||0,s.fees?.cleared?"cleared":"not_cleared"].map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
 const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="quizorahybrid-gpa-cgpa.csv";a.click();
 }
 async function addClass(){const n=$("className").value.trim();if(!n)return alert("Enter class name");const d=await req("/classes","POST",{name:n});alert(d.ok?"Class added":d.error);if(d.ok)$("className").value="";loadDashboard()}
 async function addSubject(){const n=$("subjectName").value.trim();if(!n)return alert("Enter subject name");const d=await req("/subjects","POST",{name:n});alert(d.ok?"Subject added":d.error);if(d.ok)$("subjectName").value="";loadDashboard()}
 async function addUser(){
 const btn=$("createUserBtn"),name=$("newName").value.trim(),email=$("newEmail").value.trim().toLowerCase(),password=$("newPassword").value,role=$("newRole").value;
+const regNo=$("newReg").value.trim().toUpperCase(),department=$("newDept").value.trim(),level=$("newLevel").value.trim();
 if(!name||!email||!password)return alert("Enter full name, email and password");
 if(password.length<6)return alert("Password must be 6+ characters");
+if((role==="student"||role==="candidate")&&!regNo)return alert("Enter Student Registration Number e.g. UNI/2026/001");
 btn.disabled=true;btn.textContent="Creating...";
-const d=await req("/users","POST",{fullName:name,email,password,role});
-if(d.ok){$("userMsg").textContent="✅ Created: "+name+" ("+roleName(role)+")";alert($("userMsg").textContent);$("newName").value="";$("newEmail").value="";$("newPassword").value="";await loadDashboard()}
+const d=await req("/users","POST",{fullName:name,email,password,role,regNo,department,level,requireRegNo:true});
+if(d.ok){$("userMsg").textContent="✅ Created: "+name+" ("+roleName(role)+")"+(regNo?" Reg No: "+regNo:"");alert($("userMsg").textContent);
+$("newName").value="";$("newEmail").value="";$("newPassword").value="";$("newReg").value="";await loadDashboard()}
 else{$("userMsg").textContent="❌ "+(d.error||"Failed");alert($("userMsg").textContent)}
 btn.disabled=false;btn.textContent="Create User";
 }
