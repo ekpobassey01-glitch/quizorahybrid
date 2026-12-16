@@ -9,12 +9,14 @@ header{padding:14px 5%;display:flex;justify-content:space-between;align-items:ce
 section{padding:14px 5%}.form{max-width:900px;margin:auto;background:linear-gradient(145deg,#10294f,#071426);border:1px solid #d4af3788;padding:22px;border-radius:18px}
 input,select,textarea{width:100%;padding:14px;margin:7px 0;border-radius:10px;border:2px solid #d4af37;font-size:16px;color:#111;background:#fff}
 .btn{background:linear-gradient(135deg,#ffe082,#d4af37,#9a7200);color:#211600;padding:13px 20px;border-radius:10px;font-weight:900;border:0;margin:7px 4px 0 0;cursor:pointer}
-.btn:disabled{opacity:.5}.btn2{background:#fff}.hidden{display:none}.msg{color:#ffe082;font-weight:700;white-space:pre-wrap}
+.btn:disabled{opacity:.5}.btn2{background:#fff}.btnRed{background:#ffb3b3}.btnGreen{background:#b7f0b7}.hidden{display:none}.msg{color:#ffe082;font-weight:700;white-space:pre-wrap}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:11px;padding:16px 5%}.tile{padding:19px;border-radius:15px;text-align:center;font-weight:900;background:linear-gradient(145deg,#1b3a68,#0a1d38);border:1px solid #ffd95e55}
 footer{text-align:center;padding:22px}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.cal div{padding:8px 1px;background:#fff2;border-radius:8px}.cal .today{background:#d4af37;color:#000;font-weight:900}
-table{width:100%;border-collapse:collapse;background:#fff;color:#111;font-size:14px}th,td{border:1px solid #ccc;padding:8px;text-align:left}th{background:#d4af37}
-.scroll{overflow-x:auto;margin:10px 0}.scoreInput{padding:8px;margin:0;min-width:70px}
+table{width:100%;border-collapse:collapse;background:#fff;color:#111;font-size:14px}th,td{border:1px solid #ccc;padding:8px;text-align:left;vertical-align:top}th{background:#d4af37}
+.scroll{overflow-x:auto;margin:10px 0}.scoreInput{padding:8px;margin:0;min-width:70px}.totalInput{background:#fff8d6;font-weight:900}
 .card{background:#ffffff14;border:1px solid #ffd95e55;border-radius:14px;padding:15px;margin:15px 0}
+.badge{display:inline-block;padding:4px 9px;border-radius:20px;font-weight:900;background:#eee;color:#111}
+.preview{background:#fff;border-radius:10px;padding:10px;margin:8px 0;color:#111;text-align:center}.preview img{max-width:220px;max-height:120px;object-fit:contain}
 </style></head><body>
 <div id="viewBanner" class="hidden"></div>
 <header><div style="display:flex;gap:11px;align-items:center"><div class="q">Q</div><div class="logo">QUIZORA<span>HYBRID</span></div></div><div id="clock"></div></header>
@@ -38,7 +40,6 @@ table{width:100%;border-collapse:collapse;background:#fff;color:#111;font-size:1
 <button class="btn" onclick="loadDashboard()">Refresh</button>
 <button class="btn btn2" onclick="logout()">Logout</button>
 <button id="backBtn" class="btn hidden" onclick="backToAdmin()">⬅ Back to Super Admin</button>
-
 <h3 id="calTitle"></h3><div id="calendar" class="cal"></div>
 <div id="annBox"></div>
 
@@ -59,6 +60,19 @@ table{width:100%;border-collapse:collapse;background:#fff;color:#111;font-size:1
 <div id="uniBox" class="hidden">
 <h2>🎓 University Results: GPA & CGPA</h2>
 
+<div class="card"><h3>✍️ My Signature / Seal</h3>
+<p>Lecturer: upload signature before submitting to HOD.<br>HOD/Dean/Exam Officer: upload signature and seal before approving. They will automatically appear on transcript.</p>
+<label><b>Signature image</b> (sign on white paper, snap/scan, crop)</label>
+<input id="sigFile" type="file" accept="image/*">
+<button class="btn" onclick="uploadAsset('signature','sigFile')">Upload Signature</button>
+<div id="sigPreview"></div>
+<div id="sealBox" class="hidden">
+<label><b>Seal / Stamp image</b> (HOD only)</label>
+<input id="sealFile" type="file" accept="image/*">
+<button class="btn" onclick="uploadAsset('seal','sealFile')">Upload Seal</button>
+<div id="sealPreview"></div></div>
+<p class="msg" id="assetMsg"></p></div>
+
 <div class="card"><h3>1. Add Student Manually</h3>
 <input id="stuName" placeholder="Student Full Name">
 <input id="stuReg" placeholder="Registration / Matric Number e.g. UNI/2026/001">
@@ -74,21 +88,25 @@ table{width:100%;border-collapse:collapse;background:#fff;color:#111;font-size:1
 
 <div class="card"><h3>3. Add Course</h3>
 <input id="courseCode" placeholder="Course Code e.g. CSC101">
-<input id="courseTitle" placeholder="Course Title e.g. Introduction to Computer Science">
-<input id="courseUnits" type="number" min="1" max="6" value="3" placeholder="Credit Units">
+<input id="courseTitle" placeholder="Course Title">
+<input id="courseUnits" type="number" min="1" max="6" value="3">
 <select id="courseSemester"><option>First</option><option>Second</option></select>
-<input id="courseSession" value="2025/2026" placeholder="Session e.g. 2025/2026">
+<input id="courseSession" value="2025/2026">
 <input id="courseLevel" placeholder="Level e.g. 100">
 <input id="courseDept" placeholder="Department">
 <button class="btn" onclick="addCourse()">Add Course</button></div>
 
 <div class="card"><h3>4. Enter Scores</h3>
 <select id="scoreCourse" onchange="renderScoreTable()"></select>
-<p>Type CA + Exam, OR type Total only. Grade calculates after saving.</p>
+<p>Students arranged by Registration Number ascending. Type CA and Exam, Total generates automatically. You may also type Total only.</p>
 <div class="scroll" id="scoreTableBox"></div>
 <button class="btn" onclick="saveScores()">Save All Scores</button></div>
 
-<div class="card"><h3>5. GPA / CGPA Results</h3>
+<div class="card"><h3>5. HOD Approval</h3>
+<p>Lecturer: Submit course result. HOD/Dean/Exam Officer/Admin: Approve or Reject. Only approved courses appear on transcript.</p>
+<div class="scroll" id="approvalBox"></div></div>
+
+<div class="card"><h3>6. GPA / CGPA & Transcript</h3>
 <select id="filterSemester"><option value="">All Semesters</option><option>First</option><option>Second</option></select>
 <input id="filterSession" placeholder="Session filter e.g. 2025/2026 (leave empty for all)">
 <button class="btn" onclick="loadUniResults()">Calculate GPA & CGPA</button>
@@ -113,6 +131,8 @@ setInterval(()=>$("clock").textContent=new Date().toLocaleString("en-NG",{weekda
 async function req(p,m="GET",b){const r=await fetch(API+p,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.getItem("qh_token")||"")},body:b?JSON.stringify(b):undefined});const t=await r.text();try{return JSON.parse(t)}catch{return{ok:false,error:"Server error "+r.status+": "+t.slice(0,120)}}}
 function me(){try{return JSON.parse(localStorage.getItem("qh_user"))}catch{return null}}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function canApprove(){const u=me();return u&&[...managers,...academic].includes(u.role)}
+function sortByReg(list){return [...list].sort((a,b)=>String(a.reg_no||"").localeCompare(String(b.reg_no||""),undefined,{numeric:true,sensitivity:"base"}))}
 async function login(){try{const d=await req("/auth/login","POST",{email:$("loginEmail").value.trim().toLowerCase(),password:$("loginPassword").value});
 if(!d.token)return $("loginMsg").textContent=d.error||"Login failed";
 localStorage.setItem("qh_token",d.token);localStorage.setItem("qh_user",JSON.stringify(d.user));
@@ -137,6 +157,7 @@ $("manageBox").classList.toggle("hidden",!canManage);
 $("examBox").classList.toggle("hidden",!isStaff);
 $("resultBox").classList.toggle("hidden",!isStaff);
 $("uniBox").classList.toggle("hidden",!isStaff);
+$("sealBox").classList.toggle("hidden",!canApprove());
 const d=await req("/dashboard");if(!d.ok)return $("dashMsg").textContent=d.error||"";
 $("dashMsg").textContent=d.institution.name+" | Expires "+new Date(d.institution.subscription_expiry).toLocaleDateString();
 $("stats").innerHTML=`Students: ${d.stats.students}/${d.institution.student_limit}<br>University Students: ${d.stats.uniStudents||0}<br>Teachers/Lecturers: ${d.stats.teachers}<br>Classes: ${d.stats.classes}<br>Subjects/Courses: ${d.stats.subjects}<br>Exams: ${d.stats.exams}`;
@@ -148,24 +169,80 @@ if(isStaff)await loadUni();
 const e=await req("/exams");$("examList").innerHTML=(e.exams||[]).map(x=>`<li>${esc(x.title)} - ${esc(x.status)} ${isStaff&&x.status!=="published"?`<button class="btn" onclick="publishExam('${x.id}')">Publish</button>`:""}</li>`).join("")||"<li>No exam yet</li>";
 if(isStaff){const r=await req("/results");$("resultList").innerHTML=(r.results||[]).map(x=>`<li>${esc(x.student_name)}: ${x.score}/${x.total_marks} (${esc(x.exam_title)})</li>`).join("")||"<li>No result yet</li>"}}
 
+function imageToDataUrl(file){return new Promise((resolve,reject)=>{
+const img=new Image(),url=URL.createObjectURL(file);
+img.onload=()=>{const max=700,scale=Math.min(1,max/Math.max(img.width,img.height));
+const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+URL.revokeObjectURL(url);resolve(c.toDataURL("image/png"))};
+img.onerror=reject;img.src=url})}
+async function uploadAsset(kind,inputId){
+const f=$(inputId).files[0];if(!f)return alert("Choose image first");
+$("assetMsg").textContent="Uploading "+kind+"...";
+try{const dataUrl=await imageToDataUrl(f);
+const d=await req("/uni/approval-asset","POST",{kind,dataUrl});
+$("assetMsg").textContent=d.ok?"✅ "+kind+" uploaded. It will appear automatically on transcript.":"❌ "+d.error;
+alert($("assetMsg").textContent);if(d.ok)await loadAssets()}catch(e){alert("Image error: "+e.message)}}
+async function loadAssets(){
+const d=await req("/uni/approval-asset");if(!d.ok)return;
+const sig=(d.assets||[]).find(x=>x.kind==="signature"),seal=(d.assets||[]).find(x=>x.kind==="seal");
+$("sigPreview").innerHTML=sig?`<div class="preview"><b>My Signature</b><br><img src="${sig.data_url}"></div>`:"<p>No signature uploaded yet.</p>";
+$("sealPreview").innerHTML=seal?`<div class="preview"><b>My Seal</b><br><img src="${seal.data_url}"></div>`:"<p>No seal uploaded yet.</p>";
+}
+
 async function loadUni(){
-const s=await req("/uni/students");uniStudents=s.students||[];
+await loadAssets();
+const s=await req("/uni/students");uniStudents=sortByReg(s.students||[]);
 const c=await req("/uni/courses");uniCourses=c.courses||[];
-$("scoreCourse").innerHTML=uniCourses.length?uniCourses.map(x=>`<option value="${x.id}">${esc(x.code)} - ${esc(x.title)} (${x.credit_units} units, ${esc(x.semester)}, ${esc(x.session)})</option>`).join(""):'<option value="">No course yet. Add course first</option>';
-renderScoreTable();await loadUniResults();
+const old=$("scoreCourse").value;
+$("scoreCourse").innerHTML=uniCourses.length?uniCourses.map(x=>`<option value="${x.id}">${esc(x.code)} - ${esc(x.title)} (${x.credit_units} units, ${esc(x.semester)}, ${esc(x.session)}) [${esc(x.approval_status||"draft")}]</option>`).join(""):'<option value="">No course yet. Add course first</option>';
+if(old&&uniCourses.some(x=>x.id===old))$("scoreCourse").value=old;
+await loadUniResults();renderScoreTable();renderApprovals();
+}
+function renderApprovals(){
+if(!uniCourses.length){$("approvalBox").innerHTML="<p>No course yet.</p>";return}
+$("approvalBox").innerHTML=`<table><tr><th>Course</th><th>Session</th><th>Scores</th><th>Submitted By</th><th>Status</th><th>Action</th></tr>`+
+uniCourses.map(c=>{const st=c.approval_status||"draft";let btn="";
+if(st==="draft"||st==="rejected")btn=`<button class="btn" onclick="courseAction('${c.id}','submit')">Submit to HOD</button>`;
+if(st==="pending"&&canApprove())btn=`<button class="btn btnGreen" onclick="courseAction('${c.id}','approve')">✅ Approve</button><button class="btn btnRed" onclick="courseAction('${c.id}','reject')">❌ Reject</button>`;
+if(st==="pending"&&!canApprove())btn="Waiting for HOD";
+if(st==="approved")btn="🔒 Approved / Locked"+(c.approved_by_name?`<br>by ${esc(c.approved_by_name)}`:"");
+return `<tr><td><b>${esc(c.code)}</b><br>${esc(c.title)}</td><td>${esc(c.session)}<br>${esc(c.semester)}</td><td>${c.score_count||0}</td><td>${esc(c.submitted_by_name||"-")}</td><td><span class="badge">${esc(st.toUpperCase())}</span>${c.approval_note?`<br>${esc(c.approval_note)}`:""}</td><td>${btn}</td></tr>`}).join("")+"</table>";
+}
+async function courseAction(courseId,action){
+let note="";
+if(action==="reject"){note=prompt("Reason for rejection:","Please correct scores");if(note===null)return}
+if(action==="approve"&&!confirm("Approve this result? Your signature and seal will appear on transcript."))return;
+if(action==="submit"&&!confirm("Submit to HOD? Your lecturer signature will be attached."))return;
+const d=await req(`/uni/courses/${courseId}/${action}`,"POST",{note});
+if(d.ok&&action==="submit"&&!d.hasSignature)alert("⚠️ Submitted, but you have NO signature uploaded. Upload signature above, it will still appear on transcript.");
+else if(d.ok&&action==="approve"&&(!d.hasSignature||!d.hasSeal))alert("⚠️ Approved, but signature/seal missing. Upload them above, they will appear on transcript.");
+else alert(d.ok?`✅ Status: ${d.status}`:"❌ "+d.error);
+if(d.ok)await loadUni();
+}
+function calcTotal(studentId){
+const ca=$("ca_"+studentId).value,ex=$("ex_"+studentId).value,tot=$("tot_"+studentId);
+if(ca===""&&ex===""){tot.value="";return}
+tot.value=(Number(ca)||0)+(Number(ex)||0);
+}
+function existingScore(studentId,courseId){
+const st=uniResultsData.find(x=>x.id===studentId);
+return st?(st.allScores||[]).find(x=>x.course_id===courseId):null;
 }
 function renderScoreTable(){
+const courseId=$("scoreCourse").value;
 if(!uniStudents.length){$("scoreTableBox").innerHTML="<p>No university student yet. Add or upload students above.</p>";return}
-$("scoreTableBox").innerHTML=`<table><tr><th>S/N</th><th>Student</th><th>Reg No</th><th>CA</th><th>Exam</th><th>Total /100</th></tr>`+
-uniStudents.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.full_name)}</td><td>${esc(s.reg_no)}</td>
-<td><input class="scoreInput" type="number" min="0" max="100" id="ca_${s.id}"></td>
-<td><input class="scoreInput" type="number" min="0" max="100" id="ex_${s.id}"></td>
-<td><input class="scoreInput" type="number" min="0" max="100" id="tot_${s.id}"></td></tr>`).join("")+"</table>";
+$("scoreTableBox").innerHTML=`<table><tr><th>S/N</th><th>Reg No</th><th>Student</th><th>CA</th><th>Exam</th><th>Total /100</th></tr>`+
+uniStudents.map((s,i)=>{const old=existingScore(s.id,courseId);
+return `<tr><td>${i+1}</td><td><b>${esc(s.reg_no)}</b></td><td>${esc(s.full_name)}</td>
+<td><input class="scoreInput" type="number" min="0" max="100" id="ca_${s.id}" value="${old?.ca_score??""}" oninput="calcTotal('${s.id}')"></td>
+<td><input class="scoreInput" type="number" min="0" max="100" id="ex_${s.id}" value="${old?.exam_score??""}" oninput="calcTotal('${s.id}')"></td>
+<td><input class="scoreInput totalInput" type="number" min="0" max="100" id="tot_${s.id}" value="${old?.total_score??""}"></td></tr>`}).join("")+"</table>";
 }
 async function addUniStudent(){
 const d=await req("/uni/students","POST",{fullName:$("stuName").value,regNo:$("stuReg").value,department:$("stuDept").value,level:$("stuLevel").value});
 alert(d.ok?`✅ Student saved: ${d.saved}`:"❌ "+d.error);
-if(d.ok){$("stuName").value="";$("stuReg").value="";await loadUni()}
+if(d.ok){$("stuName").value="";$("stuReg").value="";await loadDashboard()}
 }
 async function uploadCSV(){
 const f=$("csvFile").files[0];if(!f)return alert("Choose CSV file first");
@@ -177,7 +254,7 @@ if(!students.length)return alert("No valid student found. Use: full_name,reg_no,
 $("uniMsg").textContent="Uploading "+students.length+" students...";
 const d=await req("/uni/students","POST",{students});
 $("uniMsg").textContent=d.ok?`✅ Uploaded ${d.saved}, skipped ${d.skipped}`:"❌ "+d.error;
-alert($("uniMsg").textContent);if(d.ok)await loadUni();
+alert($("uniMsg").textContent);if(d.ok)await loadDashboard();
 }
 async function addCourse(){
 const d=await req("/uni/courses","POST",{code:$("courseCode").value,title:$("courseTitle").value,creditUnits:+$("courseUnits").value,semester:$("courseSemester").value,session:$("courseSession").value,level:$("courseLevel").value,department:$("courseDept").value});
@@ -185,28 +262,57 @@ alert(d.ok?"✅ Course saved: "+d.course.code:"❌ "+d.error);if(d.ok)await load
 }
 async function saveScores(){
 const courseId=$("scoreCourse").value;if(!courseId)return alert("Add/select course first");
+uniStudents.forEach(s=>{if($("ca_"+s.id).value!==""||$("ex_"+s.id).value!=="")calcTotal(s.id)});
 const scores=uniStudents.map(s=>({studentId:s.id,caScore:$("ca_"+s.id).value,examScore:$("ex_"+s.id).value,totalScore:$("tot_"+s.id).value}))
 .filter(x=>x.caScore!==""||x.examScore!==""||x.totalScore!=="");
 if(!scores.length)return alert("Type at least one score");
 const d=await req("/uni/scores","POST",{courseId,scores});
-alert(d.ok?`✅ Saved ${d.saved} scores. GPA/CGPA updated below.`:"❌ "+d.error);
-if(d.ok)await loadUniResults();
+alert(d.ok?`✅ Saved ${d.saved} scores as DRAFT. Now Submit to HOD below.`:"❌ "+d.error);
+if(d.ok)await loadUni();
 }
 async function loadUniResults(){
 const q=new URLSearchParams();if($("filterSession").value.trim())q.set("session",$("filterSession").value.trim());
 if($("filterSemester").value)q.set("semester",$("filterSemester").value);
-const d=await req("/uni/results?"+q.toString());uniResultsData=d.students||[];
+const d=await req("/uni/results?"+q.toString());uniResultsData=sortByReg(d.students||[]);
 if(!uniResultsData.length){$("uniResultsBox").innerHTML="<p>No result yet.</p>";return}
-$("uniResultsBox").innerHTML=`<table><tr><th>Student</th><th>Reg No</th><th>Courses & Grades</th><th>GPA</th><th>CGPA</th><th>Class</th></tr>`+
-uniResultsData.map(s=>`<tr><td>${esc(s.full_name)}</td><td>${esc(s.reg_no)}</td>
-<td>${(s.scores||[]).map(x=>`${esc(x.code)}: ${x.total_score} (${x.grade})`).join("<br>")||"No score"}</td>
-<td><b>${Number(s.gpa).toFixed(2)}</b></td><td><b>${Number(s.cgpa).toFixed(2)}</b></td><td>${esc(s.degreeClass)}</td></tr>`).join("")+"</table>";
+$("uniResultsBox").innerHTML=`<table><tr><th>S/N</th><th>Reg No</th><th>Student</th><th>Courses & Grades</th><th>GPA</th><th>CGPA</th><th>Approved CGPA</th><th>Transcript</th></tr>`+
+uniResultsData.map((s,i)=>`<tr><td>${i+1}</td><td><b>${esc(s.reg_no)}</b></td><td>${esc(s.full_name)}</td>
+<td>${(s.scores||[]).map(x=>`${esc(x.code)}: ${x.total_score} (${x.grade}) [${esc(x.approval_status||"draft")}]`).join("<br>")||"No score"}</td>
+<td><b>${Number(s.gpa).toFixed(2)}</b></td><td><b>${Number(s.cgpa).toFixed(2)}</b><br>${esc(s.degreeClass)}</td>
+<td><b>${Number(s.approvedCgpa||0).toFixed(2)}</b><br>${esc(s.approvedClass||"")}</td>
+<td><button class="btn" onclick="printTranscript('${s.id}')">🖨 Print Transcript</button></td></tr>`).join("")+"</table>";
+}
+async function printTranscript(studentId){
+const d=await req("/uni/transcript/"+studentId);
+if(!d.ok)return alert("❌ "+d.error);
+if(!d.semesters.length)return alert("No APPROVED result yet. Lecturer must Submit, HOD must Approve first.");
+const s=d.student;
+let body=d.semesters.map(g=>`<h3>${esc(g.session)} - ${esc(g.semester)} Semester &nbsp; GPA: ${Number(g.gpa).toFixed(2)}</h3>
+<table><tr><th>Course Code</th><th>Course Title</th><th>Units</th><th>CA</th><th>Exam</th><th>Total</th><th>Grade</th><th>Point</th></tr>
+${g.scores.map(x=>`<tr><td>${esc(x.code)}</td><td>${esc(x.title)}</td><td>${x.credit_units}</td><td>${x.ca_score??"-"}</td><td>${x.exam_score??"-"}</td><td>${x.total_score}</td><td>${esc(x.grade)}</td><td>${x.grade_point}</td></tr>`).join("")}</table>`).join("");
+const lecturers=(d.lecturerAssets||[]).map(a=>`<div class="signBox">
+${a.signature?`<img class="sig" src="${a.signature}">`:`<div class="blank"></div>`}
+<div class="line"></div><b>${esc(a.name)}</b><br>Lecturer</div>`).join("");
+const approvers=(d.approvalAssets||[]).map(a=>`<div class="signBox">
+${a.seal?`<img class="seal" src="${a.seal}">`:""}
+${a.signature?`<img class="sig" src="${a.signature}">`:`<div class="blank"></div>`}
+<div class="line"></div><b>${esc(a.name)}</b><br>${esc(roleName(a.role))} (Approved)</div>`).join("");
+const w=window.open("","_blank");
+w.document.write(`<!DOCTYPE html><html><head><title>Transcript - ${esc(s.reg_no)}</title>
+<style>body{font-family:Arial;padding:30px;color:#111}h1,h2{text-align:center;margin:5px}.gold{color:#9a7200}table{width:100%;border-collapse:collapse;margin:10px 0 25px}th,td{border:1px solid #333;padding:8px;text-align:left}th{background:#f3d97a}.box{border:3px solid #d4af37;padding:25px;position:relative}.signs{margin-top:35px;display:flex;gap:35px;flex-wrap:wrap}.signBox{width:230px;text-align:center;position:relative}.sig{max-width:210px;max-height:80px;object-fit:contain}.seal{max-width:150px;max-height:150px;object-fit:contain;opacity:.92}.blank{height:80px}.line{border-top:2px solid #111;margin:5px 0}@media print{button{display:none}}</style></head><body>
+<div class="box"><h1 class="gold">QUIZORAHYBRID</h1><h2>${esc(d.institution?.name||"")}</h2><h2>OFFICIAL STUDENT TRANSCRIPT</h2>
+<p><b>Name:</b> ${esc(s.full_name)}<br><b>Registration No:</b> ${esc(s.reg_no)}<br><b>Department:</b> ${esc(s.department||"")}<br><b>Level:</b> ${esc(s.level||"")}</p>
+${body}
+<h3>CGPA: ${Number(d.cgpa).toFixed(2)} &nbsp; Class: ${esc(d.degreeClass)}</h3>
+<p>Printed: ${new Date(d.printedAt).toLocaleString()}</p>
+<div class="signs">${lecturers}${approvers}</div>
+</div><br><button onclick="window.print()">Print / Save PDF</button></body></html>`);
+w.document.close();
 }
 function downloadResults(){
-let csv="full_name,reg_no,department,level,gpa,cgpa,class\n"+uniResultsData.map(s=>[s.full_name,s.reg_no,s.department||"",s.level||"",s.gpa,s.cgpa,s.degreeClass].map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
+let csv="reg_no,full_name,department,level,gpa,cgpa,approved_cgpa,class\n"+uniResultsData.map(s=>[s.reg_no,s.full_name,s.department||"",s.level||"",s.gpa,s.cgpa,s.approvedCgpa,s.degreeClass].map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
 const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="quizorahybrid-gpa-cgpa.csv";a.click();
 }
-
 async function addClass(){const n=$("className").value.trim();if(!n)return alert("Enter class name");const d=await req("/classes","POST",{name:n});alert(d.ok?"Class added":d.error);if(d.ok)$("className").value="";loadDashboard()}
 async function addSubject(){const n=$("subjectName").value.trim();if(!n)return alert("Enter subject name");const d=await req("/subjects","POST",{name:n});alert(d.ok?"Subject added":d.error);if(d.ok)$("subjectName").value="";loadDashboard()}
 async function addUser(){
