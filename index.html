@@ -77,8 +77,8 @@ table{width:100%;border-collapse:collapse;background:#fff;color:#111;font-size:1
 <p>CA1 10 + CA2 10 + CA3 10 + Assignment/Project 10 + Exam 60 = 100. Total, Percentage, Subject Average, Class Average, Subject Position, Class Position, Grade, Remark auto-calculate.</p>
 
 <div class="card"><h3>Filters</h3>
-<select id="schoolClass" onchange="loadSchoolResults()"></select>
-<select id="schoolTerm"><option>First Term</option><option>Second Term</option><option>Third Term</option></select>
+<select id="schoolClass" onchange="loadSchool()"></select>
+<select id="schoolTerm" onchange="loadSchoolResults()"><option>First Term</option><option>Second Term</option><option>Third Term</option></select>
 <input id="schoolSession" value="2025/2026">
 <button class="btn" onclick="loadSchool()">Load School Data</button></div>
 
@@ -94,7 +94,10 @@ table{width:100%;border-collapse:collapse;background:#fff;color:#111;font-size:1
 <p class="msg" id="schoolMsg"></p></div>
 
 <div class="card"><h3>3. Add Subject for Class</h3>
-<input id="schSubjectName" placeholder="e.g. Mathematics, English Language"><select id="schSubjectClass"></select>
+<p>Select subject from dropdown. If subject is not there, select <b>Other</b> and type it.</p>
+<select id="schSubjectPreset" onchange="subjectPresetChanged()"></select>
+<input id="schSubjectOther" class="hidden" placeholder="Type subject name e.g. French, Yoruba, Music">
+<select id="schSubjectClass"></select>
 <button class="btn" onclick="addSchoolSubject()">Add Subject</button><ul id="schSubjectList"></ul></div>
 
 <div class="card"><h3>4. Enter Scores - CA1, CA2, CA3, Assignment, Exam</h3>
@@ -191,6 +194,7 @@ table{width:100%;border-collapse:collapse;background:#fff;color:#111;font-size:1
 const API="https://quizorahybrid-api.ekpobassey01.workers.dev",$=i=>document.getElementById(i);
 let uniStudents=[],uniCourses=[],uniResultsData=[],schoolStudents=[],schoolSubjects=[],schoolResultsData=[];
 const SCHOOL_CLASSES=["Nursery 1","Nursery 2","Nursery 3","Primary 1","Primary 2","Primary 3","Primary 4","Primary 5","Primary 6","JSS 1","JSS 2","JSS 3","SSS 1","SSS 2","SSS 3"];
+const SUBJECT_PRESETS=["","English Language","Mathematics","Basic Science","Basic Technology","Social Studies","Civic Education","Christian Religious Studies","Islamic Religious Studies","Yoruba","Igbo","Hausa","French","Phonics","Numeracy","Literacy","Rhymes","Moral Instruction","Health Education","Physical Education","Computer Studies","ICT","Agricultural Science","Home Economics","Creative Arts","Music","Business Studies","Economics","Government","Literature in English","Biology","Chemistry","Physics","Further Mathematics","Geography","History","Commerce","Accounting","CRS / IRS","Other"];
 const roleName=r=>({super_admin:"Super Admin",institution_admin:"Institution Admin",proprietor:"Proprietor",principal:"Principal",provost:"Provost",vc:"Vice Chancellor",dean:"Dean",hod:"HOD",exam_officer:"Exam Officer",teacher:"Teacher",lecturer:"Lecturer",invigilator:"Invigilator",student:"Student",candidate:"Candidate",parent:"Parent"}[r]||r);
 const managers=["institution_admin","proprietor","principal","provost","vc"],academic=["dean","hod","exam_officer"],staff=[...managers,...academic,"teacher","lecturer","invigilator"];
 const money=n=>"₦"+Number(n||0).toLocaleString();
@@ -201,6 +205,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function canApprove(){const u=me();return u&&[...managers,...academic].includes(u.role)}
 function sortByReg(list){return [...list].sort((a,b)=>String(a.reg_no||"").localeCompare(String(b.reg_no||""),undefined,{numeric:true,sensitivity:"base"}))}
 function classOptions(){return SCHOOL_CLASSES.map(c=>`<option>${c}</option>`).join("")}
+function subjectPresetChanged(){$("schSubjectOther").classList.toggle("hidden",$("schSubjectPreset").value!=="Other")}
 async function login(){try{const d=await req("/auth/login","POST",{email:$("loginEmail").value.trim().toLowerCase(),password:$("loginPassword").value});
 if(!d.token)return $("loginMsg").textContent=d.error||"Login failed";
 localStorage.setItem("qh_token",d.token);localStorage.setItem("qh_user",JSON.stringify(d.user));
@@ -217,7 +222,10 @@ for(let d=1;d<=days;d++)h+=`<div class="${d===n.getDate()?"today":""}">${d}</div
 async function loadDashboard(){const u=me();if(!u||!localStorage.getItem("qh_token"))return;
 if(u.role==="super_admin"&&!localStorage.getItem("qh_super_token"))return location.href="super-admin.html";
 $("guestBox").classList.add("hidden");$("dashBox").classList.remove("hidden");calendar();
-$("schoolClass").innerHTML=classOptions();$("schClass").innerHTML=classOptions();$("schSubjectClass").innerHTML=classOptions();$("promoteFrom").innerHTML=classOptions();$("promoteTo").innerHTML=classOptions();$("promoteTo").value="Primary 2";
+const keepClass=$("schoolClass").value||"Primary 3";
+$("schoolClass").innerHTML=classOptions();$("schoolClass").value=keepClass;
+$("schClass").innerHTML=classOptions();$("schSubjectClass").innerHTML=classOptions();$("promoteFrom").innerHTML=classOptions();$("promoteTo").innerHTML=classOptions();$("promoteTo").value="Primary 2";
+$("schSubjectPreset").innerHTML=SUBJECT_PRESETS.map(s=>`<option value="${esc(s)}">${s===""?"-- Select Subject --":esc(s)}</option>`).join("");
 $("welcome").textContent=u.fullName+" • "+roleName(u.role)+(u.regNo?" • "+u.regNo:"");
 if(localStorage.getItem("qh_super_token")){$("backBtn").classList.remove("hidden");
 $("viewBanner").classList.remove("hidden");$("viewBanner").innerHTML=`👁 VIEWING AS ${esc(u.fullName)} (${roleName(u.role)}) <button class="btn" onclick="backToAdmin()">Back to Super Admin</button>`}
@@ -288,9 +296,11 @@ openReport(d);
 async function loadSchool(){
 const s=await req("/school/students");schoolStudents=sortByReg(s.students||[]);
 const sub=await req("/school/subjects");schoolSubjects=sub.subjects||[];
-const cls=$("schoolClass").value||"Primary 1";
+const cls=$("schoolClass").value||"Primary 3";
 const filtered=schoolSubjects.filter(x=>x.class_name===cls);
-$("schoolSubject").innerHTML=filtered.length?filtered.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join(""):'<option value="">No subject for this class yet. Add subject below.</option>';
+const oldSub=$("schoolSubject").value;
+$("schoolSubject").innerHTML=filtered.length?filtered.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join(""):`<option value="">No subject yet for ${esc(cls)}. Add it in section 3 below.</option>`;
+if(oldSub&&filtered.some(x=>x.id===oldSub))$("schoolSubject").value=oldSub;
 $("schSubjectList").innerHTML=schoolSubjects.map(x=>`<li>${esc(x.name)} - ${esc(x.class_name)}</li>`).join("")||"<li>No subject yet</li>";
 renderSchoolScoreTable();renderSchoolFees();renderSchoolComments();
 await loadSchoolResults();
@@ -302,8 +312,8 @@ return st?(st.scores||[]).find(x=>x.subject_id===subjectId):null;
 }
 function renderSchoolScoreTable(){
 const subjectId=$("schoolSubject").value,students=schoolClassStudents();
-if(!students.length){$("schoolScoreBox").innerHTML="<p>No student in this class yet.</p>";return}
-if(!subjectId){$("schoolScoreBox").innerHTML="<p>Add subject for this class first.</p>";return}
+if(!students.length){$("schoolScoreBox").innerHTML="<p>No student in this class yet. Add Ada in section 1, with same class as Filter.</p>";return}
+if(!subjectId){$("schoolScoreBox").innerHTML="<p>No subject yet for this class. Add it in section 3 below, with same class as Filter.</p>";return}
 $("schoolScoreBox").innerHTML=`<table><tr><th>S/N</th><th>Reg No</th><th>Student</th><th>CA1 /10</th><th>CA2 /10</th><th>CA3 /10</th><th>Assign /10</th><th>Exam /60</th><th>Total /100</th></tr>`+
 students.map((s,i)=>{const old=schoolExisting(s.id,subjectId);
 return `<tr><td>${i+1}</td><td><b>${esc(s.reg_no)}</b></td><td>${esc(s.full_name)}</td>
@@ -321,7 +331,7 @@ $("tot_"+studentId).value=Math.round((v("ca1")+v("ca2")+v("ca3")+v("asg")+v("ex"
 async function addSchoolStudent(){
 const d=await req("/school/students","POST",{fullName:$("schName").value,regNo:$("schReg").value,className:$("schClass").value,gender:$("schGender").value});
 alert(d.ok?`✅ School student saved: ${d.saved}`:"❌ "+d.error);
-if(d.ok){$("schName").value="";$("schReg").value="";await loadDashboard()}
+if(d.ok){$("schoolClass").value=$("schClass").value;$("schName").value="";$("schReg").value="";await loadDashboard()}
 }
 async function uploadSchoolCSV(){
 const f=$("schCsvFile").files[0];if(!f)return alert("Choose CSV file first");
@@ -336,8 +346,13 @@ $("schoolMsg").textContent=d.ok?`✅ Uploaded ${d.saved}, skipped ${d.skipped}`:
 alert($("schoolMsg").textContent);if(d.ok)await loadDashboard();
 }
 async function addSchoolSubject(){
-const d=await req("/school/subjects","POST",{name:$("schSubjectName").value,className:$("schSubjectClass").value});
-alert(d.ok?"✅ Subject saved":"❌ "+d.error);if(d.ok){$("schSubjectName").value="";await loadSchool()}
+let name=$("schSubjectPreset").value;
+if(name==="Other")name=$("schSubjectOther").value.trim();
+if(!name)return alert("Select a subject, or select Other and type it.");
+const cls=$("schSubjectClass").value;
+const d=await req("/school/subjects","POST",{name,className:cls});
+alert(d.ok?`✅ Subject saved: ${name} - ${cls}`:"❌ "+d.error);
+if(d.ok){$("schoolClass").value=cls;$("schSubjectPreset").value="";$("schSubjectOther").value="";$("schSubjectOther").classList.add("hidden");await loadSchool()}
 }
 async function saveSchoolScores(){
 const subjectId=$("schoolSubject").value;if(!subjectId)return alert("Add/select subject first");
@@ -415,7 +430,7 @@ if(!d.scores.length)return alert("No scores yet for this term.");
 openReport(d);
 }
 function downloadSchoolResults(){
-let csv="reg_no,full_name,class,total,percentage,class_position,class_average,fee,paid,balance,cleared\n"+schoolResultsData.map(s=>[s.reg_no,s.full_name,s.class_name,s.total,s.percentage,s.classPosition,schoolResultsData.length?0:"",s.fees?.feeAmount||0,s.fees?.amountPaid||0,s.fees?.balance||0,s.fees?.cleared?"cleared":"not_cleared"].map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
+let csv="reg_no,full_name,class,total,percentage,class_position,fee,paid,balance,cleared\n"+schoolResultsData.map(s=>[s.reg_no,s.full_name,s.class_name,s.total,s.percentage,s.classPosition,s.fees?.feeAmount||0,s.fees?.amountPaid||0,s.fees?.balance||0,s.fees?.cleared?"cleared":"not_cleared"].map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
 const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="quizorahybrid-school-results.csv";a.click();
 }
 function openReport(d){
