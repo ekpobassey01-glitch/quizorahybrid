@@ -1,7 +1,8 @@
-// deploy 16 - Fees Receipt + Parent Portal + CBT + Super Admin + Landing ready
+// deploy 17 - v16 + School PIN / School Code for Teachers + Multi-Tenant Lock
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type,Authorization","Access-Control-Allow-Methods":"GET,POST,PATCH,DELETE,OPTIONS"};
 const json=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{...cors,"Content-Type":"application/json"}});
 const id=()=>crypto.randomUUID(),now=()=>new Date().toISOString();
+const genSchoolCode=()=>"QZH-"+Math.random().toString(36).slice(2,6).toUpperCase();
 async function hash(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function passHash(p){const s=id();return s+":"+await hash(s+p)}
 async function passOk(p,s){const[a,h]=s.split(":");return await hash(a+p)===h}
@@ -23,11 +24,17 @@ async function extra(env){
   env.DB.prepare("CREATE TABLE IF NOT EXISTS school_payments(id TEXT PRIMARY KEY,institution_id TEXT,student_id TEXT,amount REAL,method TEXT,reference TEXT,note TEXT,created_by TEXT,created_at TEXT)"),
   env.DB.prepare("CREATE TABLE IF NOT EXISTS school_reports(id TEXT PRIMARY KEY,institution_id TEXT,student_id TEXT,term TEXT,session TEXT,days_open REAL,days_present REAL,teacher_comment TEXT,head_comment TEXT,behaviour TEXT,created_by TEXT,updated_at TEXT,UNIQUE(student_id,term,session))")]);
  const add=async(table,cols)=>{for(const c of cols){try{await env.DB.prepare(`ALTER TABLE ${table} ADD COLUMN ${c}`).run()}catch{}}};
+ await add("institutions",["school_code TEXT"]);
  await add("uni_courses",["approval_status TEXT DEFAULT 'draft'","submitted_by TEXT","submitted_at TEXT","approved_by TEXT","approved_at TEXT","approval_note TEXT"]);
  await add("users",["reg_no TEXT"]);
  await add("uni_students",["user_id TEXT","email TEXT","fee_amount REAL DEFAULT 0","amount_paid REAL DEFAULT 0","clearance_status TEXT DEFAULT 'not_cleared'","fee_session TEXT","fee_note TEXT"]);
  await add("school_students",["user_id TEXT","email TEXT","fee_amount REAL DEFAULT 0","amount_paid REAL DEFAULT 0","clearance_status TEXT DEFAULT 'not_cleared'","fee_session TEXT","fee_note TEXT","gender TEXT"]);
  await add("school_reports",["closed_date TEXT","resumption_date TEXT","promoted TEXT","days_open REAL","days_present REAL"]);
+ // Backfill School Code for old schools
+ try{
+  const missing=(await env.DB.prepare("SELECT id FROM institutions WHERE school_code IS NULL OR school_code=''").all()).results;
+  for(const m of missing){await env.DB.prepare("UPDATE institutions SET school_code=? WHERE id=?").bind(genSchoolCode(),m.id).run()}
+ }catch{}
  try{await env.DB.prepare("UPDATE uni_courses SET approval_status='draft' WHERE approval_status IS NULL").run()}catch{}
  try{await env.DB.prepare("INSERT INTO school_scores2(id,institution_id,student_id,subject_id,term,session,result_type,ca1,ca2,ca3,assignment,exam,total,max_score,percentage,grade,remark,created_by,created_at,updated_at) SELECT id,institution_id,student_id,subject_id,term,session,'Full Term',ca1,ca2,ca3,assignment,exam,total,100,percentage,grade,remark,created_by,created_at,updated_at FROM school_scores ON CONFLICT(student_id,subject_id,term,session,result_type) DO NOTHING").run()}catch{}
 }
@@ -88,7 +95,7 @@ export default{async fetch(req,env){
  if(req.method==="OPTIONS")return new Response(null,{headers:cors});
  const url=new URL(req.url),path=url.pathname;let body={};if(req.method!=="GET")try{body=await req.json()}catch{}
  try{
-  if(path==="/"||path==="/health")return json({ok:true,service:"QuizoraHybrid API",version:16});
+  if(path==="/"||path==="/health")return json({ok:true,service:"QuizoraHybrid API",version:17});
   await extra(env);
   if(path==="/setup/super-admin"&&req.method==="POST"){
    if(!env.SUPER_ADMIN_SETUP_KEY||body.setupKey!==env.SUPER_ADMIN_SETUP_KEY)return json({error:"Invalid setup key"},403);
@@ -96,18 +103,48 @@ export default{async fetch(req,env){
    const uid=id();await env.DB.prepare("INSERT INTO users(id,institution_id,full_name,email,phone,password_hash,role,status,created_at) VALUES(?,NULL,?,?,?,?, 'super_admin','active',?)").bind(uid,body.fullName,body.email.toLowerCase(),body.phone||null,await passHash(body.password),now()).run();
    return json({ok:true,message:"Super admin created"})}
   if(path==="/auth/login"&&req.method==="POST"){
-   const u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind((body.email||"").trim().toLowerCase()).first();
+   const email=(body.email||"").trim().toLowerCase();
+   const schoolPin=(body.schoolPin||body.schoolCode||body.pin||"").trim().toUpperCase();
+   const u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(email).first();
    if(!u||u.status!=="active"||!await passOk(body.password||"",u.password_hash))return json({error:"Invalid email or password"},401);
-   if(u.institution_id){const i=await env.DB.prepare("SELECT status,subscription_expiry FROM institutions WHERE id=?").bind(u.institution_id).first();
+   if(u.institution_id){
+    const i=await env.DB.prepare("SELECT * FROM institutions WHERE id=?").bind(u.institution_id).first();
     if(!i||i.status!=="active")return json({error:"Institution is not active"},403);
-    if(i.subscription_expiry&&i.subscription_expiry<now())return json({error:"Subscription expired"},403)}
+    if(i.subscription_expiry&&i.subscription_expiry<now())return json({error:"Subscription expired"},403);
+    // --- v17: School Code check for non-super-admin, non-admin roles ---
+    // Admin / Principal can login without code (they own the school), but if they DO send a code it must match.
+    // Teachers / Lecturers / Students / Parents MUST send correct School Code if the school has one.
+    const mustHaveCode=["teacher","lecturer","invigilator","student","candidate","parent"].includes(u.role);
+    if(schoolPin && i.school_code && schoolPin!==i.school_code.toUpperCase())return json({error:"Wrong School Code / PIN for this school. Ask your School Admin for the correct code."},403);
+    if(mustHaveCode && i.school_code && !schoolPin)return json({error:"Enter your School Code / PIN. Ask your School Admin."},403);
+   }
    return json({ok:true,token:await makeSession(env,u.id),user:pub(u)})}
+  // v17: Lookup school by code (for login page - shows school name before login)
+  if(path==="/auth/school-by-code"&&req.method==="GET"){
+   const code=(url.searchParams.get("code")||"").trim().toUpperCase();
+   if(!code)return json({error:"Enter School Code"},400);
+   const inst=await env.DB.prepare("SELECT id,name,type,school_code FROM institutions WHERE upper(school_code)=? AND status='active'").bind(code).first();
+   if(!inst)return json({error:"School Code not found"},404);
+   return json({ok:true,institution:{id:inst.id,name:inst.name,type:inst.type,schoolCode:inst.school_code}})}
   const user=await auth(req,env),isSuper=user?.role==="super_admin";
   if(user&&!user.institution_id&&user.role!=="super_admin"){
    let inst=await env.DB.prepare("SELECT id FROM institutions WHERE lower(email)=lower(?) ORDER BY created_at DESC").bind(user.email).first();
    if(!inst&&user.role==="institution_admin")inst=await env.DB.prepare("SELECT id FROM institutions ORDER BY created_at ASC").first();
    if(inst){await env.DB.prepare("UPDATE users SET institution_id=? WHERE id=?").bind(inst.id,user.id).run();user.institution_id=inst.id}}
   if(path==="/auth/me"){if(!user)return json({error:"Unauthorized"},401);return json({ok:true,user:pub(user)})}
+  // v17: Admin sees his own School Code to share with teachers
+  if(path==="/institution/me"&&req.method==="GET"){
+   if(!user||!user.institution_id)return json({error:"Institution user only"},403);
+   const inst=await env.DB.prepare("SELECT id,name,type,school_code,subscription_expiry,student_limit,status FROM institutions WHERE id=?").bind(user.institution_id).first();
+   if(!inst)return json({error:"Institution not found"},404);
+   return json({ok:true,institution:inst,schoolCode:inst.school_code})}
+  if(path==="/institution/regenerate-code"&&req.method==="POST"){
+   if(!user||!user.institution_id)return json({error:"Institution user only"},403);
+   if(!["institution_admin","proprietor","principal"].includes(user.role))return json({error:"School Admin only"},403);
+   const code=genSchoolCode();
+   await env.DB.prepare("UPDATE institutions SET school_code=? WHERE id=?").bind(code,user.institution_id).run();
+   await audit(env,user.institution_id,user.id,"school_code_regenerated",code);
+   return json({ok:true,schoolCode:code})}
   if(path==="/announcements"&&req.method==="GET"){if(!user)return json({error:"Unauthorized"},401);
    const r=await env.DB.prepare("SELECT * FROM announcements ORDER BY created_at DESC LIMIT 20").all();return json({ok:true,announcements:r.results})}
   if(path==="/activate"&&req.method==="POST"){
@@ -116,12 +153,13 @@ export default{async fetch(req,env){
    if(pin.activation_deadline<now())return json({error:"PIN expired"},400);
    const instId=id(),adminId=id(),expiry=new Date(Date.now()+pin.plan_years*365*864e5).toISOString();
    const limit=[500,1000,1500,2000,3000].includes(body.studentLimit)?body.studentLimit:1000;
+   const schoolCode=genSchoolCode();
    await env.DB.batch([
-    env.DB.prepare("INSERT INTO institutions(id,name,type,scope,email,phone,address,status,subscription_start,subscription_expiry,student_limit,created_at) VALUES(?,?,?,'institution',?,?,?,'active',?,?,?,?)").bind(instId,body.institutionName,body.type||"school",body.email.toLowerCase(),body.phone||null,body.address||null,now(),expiry,limit,now()),
+    env.DB.prepare("INSERT INTO institutions(id,name,type,scope,email,phone,address,status,subscription_start,subscription_expiry,student_limit,created_at,school_code) VALUES(?,?,?,'institution',?,?,?,'active',?,?,?,?)").bind(instId,body.institutionName,body.type||"school",body.email.toLowerCase(),body.phone||null,body.address||null,now(),expiry,limit,now(),schoolCode),
     env.DB.prepare("INSERT INTO users(id,institution_id,full_name,email,phone,password_hash,role,status,created_at) VALUES(?,?,?,?,?,?,'institution_admin','active',?)").bind(adminId,instId,body.adminName,body.email.toLowerCase(),body.phone||null,await passHash(body.password),now()),
     env.DB.prepare("UPDATE activation_pins SET status='used',institution_id=?,used_at=? WHERE id=?").bind(instId,now(),pin.id)]);
    await audit(env,instId,adminId,"institution_activated",body.institutionName);
-   return json({ok:true,institutionId:instId,subscriptionExpiry:expiry,studentLimit:limit})}
+   return json({ok:true,institutionId:instId,subscriptionExpiry:expiry,studentLimit:limit,schoolCode})}
   if(path.startsWith("/admin/")){
    if(!isSuper)return json({error:"Super admin only"},403);
    const parts=path.split("/").filter(Boolean);
@@ -146,10 +184,11 @@ export default{async fetch(req,env){
     if(!body.institutionName||!body.adminName||!body.email||!body.password)return json({error:"Institution, admin, email, password required"},400);
     const instId=id(),adminId=id(),years=[1,2,3].includes(body.planYears)?body.planYears:1;
     const expiry=new Date(Date.now()+years*365*864e5).toISOString(),limit=Number(body.studentLimit)||1000;
+    const schoolCode=genSchoolCode();
     await env.DB.batch([
-     env.DB.prepare("INSERT INTO institutions(id,name,type,scope,email,phone,address,status,subscription_start,subscription_expiry,student_limit,created_at) VALUES(?,?,?,'institution',?,?,?,'active',?,?,?,?)").bind(instId,body.institutionName,body.type||"school",body.email.toLowerCase(),body.phone||null,body.address||null,now(),expiry,limit,now()),
+     env.DB.prepare("INSERT INTO institutions(id,name,type,scope,email,phone,address,status,subscription_start,subscription_expiry,student_limit,created_at,school_code) VALUES(?,?,?,'institution',?,?,?,'active',?,?,?,?)").bind(instId,body.institutionName,body.type||"school",body.email.toLowerCase(),body.phone||null,body.address||null,now(),expiry,limit,now(),schoolCode),
      env.DB.prepare("INSERT INTO users(id,institution_id,full_name,email,phone,password_hash,role,status,created_at) VALUES(?,?,?,?,?,?,'institution_admin','active',?)").bind(adminId,instId,body.adminName,body.email.toLowerCase(),body.phone||null,await passHash(body.password),now())]);
-    await audit(env,instId,user.id,"institution_created_manually",body.institutionName);return json({ok:true,institutionId:instId,subscriptionExpiry:expiry})}
+    await audit(env,instId,user.id,"institution_created_manually",body.institutionName);return json({ok:true,institutionId:instId,subscriptionExpiry:expiry,schoolCode})}
    if(parts[1]==="institutions"&&parts[2]&&req.method==="GET"){
     const inst=await env.DB.prepare("SELECT * FROM institutions WHERE id=?").bind(parts[2]).first();if(!inst)return json({error:"Not found"},404);
     const users=await env.DB.prepare("SELECT id,full_name,email,phone,role,status,reg_no,created_at FROM users WHERE institution_id=? ORDER BY role,full_name").bind(parts[2]).all();
@@ -225,7 +264,7 @@ export default{async fetch(req,env){
   const nextClass=c=>{const i=CLASS_ORDER.indexOf(c);return i>=0&&i<CLASS_ORDER.length-1?CLASS_ORDER[i+1]:c};
   if(path==="/dashboard"&&req.method==="GET"){if(!user||!instId)return json({error:"Institution user only. Role: "+(user?.role||"none")},403);
    const c=async q=>(await env.DB.prepare(q).bind(instId).first()).c;
-   const inst=await env.DB.prepare("SELECT name,type,student_limit,subscription_expiry FROM institutions WHERE id=?").bind(instId).first();
+   const inst=await env.DB.prepare("SELECT name,type,student_limit,subscription_expiry,school_code FROM institutions WHERE id=?").bind(instId).first();
    if(!inst)return json({error:"Institution not found for this user"},404);
    return json({ok:true,institution:inst,user:pub(user),stats:{students:await c("SELECT COUNT(*) c FROM users WHERE institution_id=? AND role IN ('student','candidate')"),uniStudents:await c("SELECT COUNT(*) c FROM uni_students WHERE institution_id=?"),schoolStudents:await c("SELECT COUNT(*) c FROM school_students WHERE institution_id=?"),teachers:await c("SELECT COUNT(*) c FROM users WHERE institution_id=? AND role IN ('teacher','lecturer')"),classes:await c("SELECT COUNT(*) c FROM classes WHERE institution_id=?"),subjects:await c("SELECT COUNT(*) c FROM subjects WHERE institution_id=?"),exams:await c("SELECT COUNT(*) c FROM exams WHERE institution_id=?")}})}
   if(path==="/users"&&req.method==="GET"){if(!canManageUsers||!instId)return json({error:"Admin only. Role: "+(user?.role||"none")},403);
