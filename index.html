@@ -1,96 +1,152 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QuizoraHybrid — One Portal</title>
+<title>QuizoraHybrid — One Portal. Every School.</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#071233;color:#fff}
-a{color:#f5c542}.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;background:#0a1a4a;padding:12px 14px;border-bottom:2px solid #f5c542}
-.menuBtn{font-size:22px;background:#f5c542;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;color:#071233;font-weight:800}
-.logo{font-weight:900;letter-spacing:.5px}.logo span{color:#f5c542}.badge{background:#f5c542;color:#071233;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800}
-.wrap{max-width:1100px;margin:0 auto;padding:16px}.card{background:#12265e;border:1px solid #2a4a9a;border-radius:16px;padding:16px;margin:12px 0}
-input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #2a4a9a;background:#0a1a4a;color:#fff;margin:6px 0;font-size:15px}
+a{color:#f5c542}
+/* ===== FRONTPAGE - YOUR BEAUTIFUL DESIGN RESTORED ===== */
+.hero{background:linear-gradient(180deg,#0a1a4a,#071233);padding:22px 16px 30px;text-align:center;border-bottom:3px solid #f5c542}
+.topnav{display:flex;justify-content:space-between;align-items:center;max-width:1100px;margin:0 auto}
+.logo{font-weight:900;font-size:22px;letter-spacing:.5px}.logo span{color:#f5c542}
+.navBtn{padding:9px 14px;border-radius:20px;border:1px solid #f5c542;background:transparent;color:#f5c542;font-weight:700;cursor:pointer;margin-left:6px}
+.navBtn.gold{background:#f5c542;color:#071233}
+.qlogo{width:110px;height:110px;border-radius:50%;border:4px solid #f5c542;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900;color:#f5c542;margin:18px auto 6px;background:radial-gradient(circle,#1a2f6a,#071233);box-shadow:0 0 30px rgba(245,197,66,.5)}
+.hero h1{font-size:34px;margin:8px 0 4px;line-height:1.1}.hero h1 span{color:#f5c542}
+.hero p{opacity:.9;max-width:700px;margin:8px auto}
+.heroImg{max-width:900px;margin:18px auto 0;border-radius:18px;overflow:hidden;border:2px solid #2a4a9a;background:#12265e;padding:10px}
+.heroImg img{width:100%;border-radius:12px;display:block}
+.features{max-width:1100px;margin:0 auto;padding:20px 16px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:700px){.features{grid-template-columns:1fr 1fr}.hero h1{font-size:28px}}
+.feat{background:#12265e;border:1px solid #2a4a9a;border-radius:14px;padding:14px;text-align:left}.feat b{color:#f5c542}
+.cta{background:#f5c542;color:#071233;text-align:center;padding:20px 16px}.cta h2{margin:0 0 8px}.cta a{background:#071233;color:#fff;padding:12px 22px;border-radius:20px;display:inline-block;text-decoration:none;font-weight:800}
+.footer{text-align:center;padding:16px;font-size:13px;opacity:.8}
+/* ===== LOGIN BOXES - HIDDEN UNTIL CLICKED, SO FRONTPAGE STAYS BEAUTIFUL ===== */
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:#12265e;border:1px solid #2a4a9a;border-radius:16px;padding:16px;margin:12px 0}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #2a4a9a;background:#0a1a4a;color:#fff;margin:6px 0}
 button{padding:12px 16px;border-radius:10px;border:0;background:#f5c542;color:#071233;font-weight:800;cursor:pointer;margin:4px 2px}
-button.ghost{background:transparent;border:1px solid #f5c542;color:#f5c542}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+button.ghost{background:transparent;border:1px solid #f5c542;color:#f5c542}.hidden{display:none!important}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 @media(max-width:650px){.row,.row3{grid-template-columns:1fr}}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;border-bottom:1px solid #2a4a9a;text-align:left}
-.hidden{display:none!important}.pill{background:#0a1a4a;padding:5px 9px;border-radius:20px;font-size:12px;border:1px solid #2a4a9a;display:inline-block;margin:2px}
-.pass{font-size:22px;letter-spacing:2px;color:#f5c542;font-weight:900}
-/* Dropdown */
+/* ===== DASHBOARD ONLY - TOP BAR + DROPDOWN ===== */
+.dashTop{position:sticky;top:0;z-index:50;display:none;align-items:center;gap:12px;background:#0a1a4a;padding:12px 14px;border-bottom:2px solid #f5c542}
+.dashTop.show{display:flex}
+.menuBtn{font-size:22px;background:#f5c542;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;color:#071233;font-weight:800}
 .drawer{position:fixed;inset:0;z-index:100;display:none}.drawer.open{display:block}.backdrop{position:absolute;inset:0;background:rgba(0,0,0,.6)}
 .panel{position:absolute;left:0;top:0;bottom:0;width:300px;max-width:85vw;background:#0a1a4a;border-right:2px solid #f5c542;padding:16px;overflow:auto}
-.panel h3{margin:4px 0 12px}.mItem{display:block;width:100%;text-align:left;background:#12265e;color:#fff;border:1px solid #2a4a9a;padding:12px;border-radius:12px;margin:6px 0;cursor:pointer}
-.mItem.active{background:#f5c542;color:#071233;font-weight:800}.small{font-size:13px;opacity:.85}.docBox{background:#0a1a4a;border:1px dashed #f5c542;border-radius:12px;padding:12px;margin:8px 0}
-img.passport{width:90px;height:90px;object-fit:cover;border-radius:50%;border:2px solid #f5c542}
+.mItem{display:block;width:100%;text-align:left;background:#12265e;color:#fff;border:1px solid #2a4a9a;padding:12px;border-radius:12px;margin:6px 0;cursor:pointer}
+.small{font-size:13px;opacity:.85}.pill{background:#0a1a4a;padding:5px 9px;border-radius:20px;font-size:12px;border:1px solid #2a4a9a;display:inline-block;margin:2px}
+.pass{font-size:22px;letter-spacing:2px;color:#f5c542;font-weight:900}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;border-bottom:1px solid #2a4a9a;text-align:left}
+img.passport{width:70px;height:70px;object-fit:cover;border-radius:50%;border:2px solid #f5c542}
+.docBox{background:#0a1a4a;border:1px dashed #f5c542;border-radius:12px;padding:12px;margin:8px 0}
 </style></head>
 <body>
 
-<!-- TOP BAR WITH MENU -->
-<div class="top">
-  <button class="menuBtn" onclick="toggleMenu()">☰</button>
-  <div class="logo">QUIZORA<span>HYBRID</span> <span class="small">One Portal.</span></div>
-  <div style="margin-left:auto" class="small" id="topUser">Guest</div>
-  <button class="ghost" onclick="logout()" id="logoutBtn" style="display:none">Logout</button>
+<!-- ============ FRONTPAGE ============ -->
+<div id="frontpage">
+  <div class="hero">
+    <div class="topnav">
+      <div class="logo">QUIZORA<span>HYBRID</span></div>
+      <div>
+        <button class="navBtn" onclick="openLogin('staff')">Staff Login</button>
+        <button class="navBtn" onclick="openLogin('parent')">Parent Login</button>
+        <button class="navBtn gold" onclick="openLogin('super')">Super Admin</button>
+      </div>
+    </div>
+    <div class="qlogo">Q</div>
+    <div class="small" style="color:#f5c542;letter-spacing:3px">DIGITAL SCHOOL ADMINISTRATOR</div>
+    <h1>One Portal.<br><span>Every School.</span></h1>
+    <p>Nursery • Primary • Secondary • Universities • Polytechnics • Colleges — Worldwide.<br>Everything your school needs, in one powerful administrator.</p>
+    <div style="margin-top:14px">
+      <button onclick="openLogin('staff')" style="padding:14px 26px;font-size:16px">🚀 START TODAY — Login</button>
+      <button class="ghost" onclick="document.getElementById('activateBox').scrollIntoView({behavior:'smooth'})">🏫 Activate New School</button>
+    </div>
+    <div class="heroImg">
+      <!-- Your tablet + children image - replace src with your poster if you want -->
+      <div style="background:linear-gradient(90deg,#12265e,#1a3a7a);padding:22px;border-radius:12px">
+        <div style="font-size:40px">📱 💻 👧🏾👦🏾 🌍</div>
+        <div style="font-size:18px;font-weight:800;margin-top:8px">Tablet + Phone • Happy Children • Global Schools</div>
+        <div class="small">One dashboard for Principal, Teachers, Students & Parents</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="features">
+    <div class="feat">✅ <b>Complete School Portal</b><br><span class="small">All school operations in one place</span></div>
+    <div class="feat">📝 <b>Admissions</b><br><span class="small">New students, easy enrolment</span></div>
+    <div class="feat">📅 <b>Digital Attendance Registers</b><br><span class="small">No more paper registers</span></div>
+    <div class="feat">📓 <b>Digital Diary Entry</b><br><span class="small">Lesson notes & diary, digital</span></div>
+    <div class="feat">📝 <b>Digital Assessment Exam</b><br><span class="small">CBT + Assessment in one</span></div>
+    <div class="feat">🧮 <b>Auto Sum</b><br><span class="small">Scores sum automatically, no error</span></div>
+    <div class="feat">✔️ <b>Principal E-Approval of Results</b><br><span class="small">Principal signs digitally</span></div>
+    <div class="feat">👨‍👩‍👧 <b>Teacher and Parent E-Access</b><br><span class="small">Parents see only their child</span></div>
+    <div class="feat">💰 <b>Fees Validations</b><br><span class="small">No result without fees clearance</span></div>
+    <div class="feat">💻 <b>CBT Entrance Exams</b><br><span class="small">Computer Based Tests</span></div>
+    <div class="feat">🌍 <b>Collate All Schools Worldwide</b><br><span class="small">Global collation</span></div>
+    <div class="feat">🏆 <b>Filter Extraordinary Students</b><br><span class="small">For Scholarships</span></div>
+  </div>
+
+  <!-- LOGIN BOXES - HIDDEN, ONLY SHOW WHEN BUTTON CLICKED -->
+  <div class="wrap">
+    <div id="login-staff" class="card hidden">
+      <h3>Staff / Student Login</h3>
+      <input id="l_email" placeholder="Email"><input id="l_pass" type="password" placeholder="Password"><input id="l_code" placeholder="School Code e.g. QZH-XXXX (Teacher/Student)">
+      <button onclick="doLogin()" style="width:100%">Login → My School Portal</button>
+      <p class="small">Principal/Admin can login without School Code.</p>
+    </div>
+    <div id="login-parent" class="card hidden" style="border-color:#4a7a00">
+      <h3>👨‍👩‍👧 Parent Login — One Child Only</h3>
+      <input id="p_code" placeholder="School Code"><input id="p_reg" placeholder="Child Reg No"><input id="p_pass" placeholder="Parent Passkey e.g. CHD-XXXXXX">
+      <button onclick="doParentLogin()" style="width:100%;background:#7ee787">Login as Parent</button>
+    </div>
+    <div id="login-super" class="card hidden" style="border-color:#ff4d4d">
+      <h3>🔐 Super Admin Login — Mr. B Only</h3>
+      <input id="s_email" placeholder="Super Admin Email"><input id="s_pass" type="password" placeholder="Super Admin Password">
+      <button onclick="doSuperLogin()" style="width:100%;background:#ff4d4d;color:#fff">Login as Super Admin</button>
+      <p class="small">Super Admin sees ALL schools, ALL PINs, ALL payments. Not for school users.</p>
+    </div>
+    <div class="card" id="activateBox"><h3>🏫 New School? Activate with PIN</h3>
+      <div class="row"><input id="a_pin" placeholder="Activation PIN e.g. QZ-XXXX-XXXX"><input id="a_school" placeholder="School Name"></div>
+      <div class="row"><input id="a_admin" placeholder="Admin Full Name"><input id="a_email" placeholder="Admin Email"></div>
+      <div class="row"><input id="a_phone" placeholder="Phone"><input id="a_pass" type="password" placeholder="Create Admin Password"></div>
+      <button onclick="doActivate()">Activate School</button> <span id="activateMsg" class="small"></span>
+      <p class="small">PIN expires after 1 year. PIN is NOT transferable — one PIN = one school only.</p>
+    </div>
+  </div>
+
+  <div class="cta"><h2>Ready to move your school to One Portal?</h2><a href="#" onclick="openLogin('staff');return false">START TODAY →</a><p class="small" style="color:#071233;margin-top:10px">🌐 https://quizorahybrid.pages.dev</p></div>
+  <div class="footer">A Patent Global Software Developed by Mr. B — The Innovation Oracle<br>Innovation • Excellence • Global Impact</div>
 </div>
 
-<!-- DROPDOWN MENU -->
+<!-- ============ DASHBOARD - ONLY AFTER LOGIN - DROPDOWN MENU HERE ONLY ============ -->
+<div class="dashTop" id="dashTop">
+  <button class="menuBtn" onclick="toggleMenu()">☰</button>
+  <div class="logo">QUIZORA<span>HYBRID</span> <span class="small">Dashboard</span></div>
+  <div style="margin-left:auto" class="small" id="topUser"></div>
+  <button class="ghost" onclick="goHome()">🏠 Frontpage</button>
+  <button class="ghost" onclick="logout()">Logout</button>
+</div>
+
 <div class="drawer" id="drawer"><div class="backdrop" onclick="toggleMenu()"></div>
-<div class="panel">
-  <h3>☰ Menu</h3>
-  <div class="small" id="menuWho"></div>
-  <div id="menuItems"></div>
-  <hr style="border-color:#2a4a9a">
-  <button class="mItem" onclick="show('docs')">📜 School Policy & Timetables</button>
-  <button class="mItem" onclick="show('announce')">📢 Announcements</button>
-  <button class="mItem" onclick="show('settings')">⚙️ Settings / School Code</button>
-  <button class="mItem" style="background:#ff4d4d;color:#fff" onclick="logout()">🚪 Logout</button>
+<div class="panel"><h3>☰ Menu</h3><div class="small" id="menuWho"></div><div id="menuItems"></div>
+<hr style="border-color:#2a4a9a">
+<button class="mItem" onclick="show('docs')">📜 School Policy & Timetables</button>
+<button class="mItem" onclick="show('announce')">📢 Announcements</button>
+<button class="mItem" onclick="show('settings')">⚙️ Settings / School Code</button>
+<button class="mItem" onclick="goHome()">🏠 Back to Frontpage</button>
+<button class="mItem" style="background:#ff4d4d;color:#fff" onclick="logout()">🚪 Logout</button>
 </div></div>
 
-<div class="wrap">
-
-<!-- LANDING / LOGIN -->
-<div id="view-login" class="card">
-  <h1 style="margin:0">One Portal. <span style="color:#f5c542">Every School.</span></h1>
-  <p class="small">Complete School Portal • Admissions • Attendance • Diary • Assessment • Auto Sum • Principal Approval • CBT • Fees • Worldwide</p>
-  <div class="row">
-    <div class="card" style="margin:0">
-      <h3>Staff / Student Login</h3>
-      <input id="l_email" placeholder="Email">
-      <input id="l_pass" type="password" placeholder="Password">
-      <input id="l_code" placeholder="School Code e.g. QZH-XXXX (Teacher/Student/Parent)">
-      <button onclick="doLogin()" style="width:100%">Login → My School Portal</button>
-      <p class="small">Admin/Principal can login without School Code. Teachers, Students, Parents must enter School Code.</p>
-    </div>
-    <div class="card" style="margin:0;background:#1a2f00;border-color:#4a7a00">
-      <h3>👨‍👩‍👧 Parent Login — One Child Only</h3>
-      <input id="p_code" placeholder="School Code e.g. QZH-XXXX">
-      <input id="p_reg" placeholder="Child Reg No e.g. QZH/001">
-      <input id="p_pass" placeholder="Parent Passkey e.g. CHD-XXXXXX">
-      <button onclick="doParentLogin()" style="width:100%;background:#7ee787">Login as Parent</button>
-      <p class="small">Passkey is unique to ONE child. You cannot see another child's result.</p>
-    </div>
-  </div>
-  <div class="card"><h3>🏫 New School? Activate with PIN</h3>
-    <div class="row"><input id="a_pin" placeholder="Activation PIN e.g. QZ-XXXX-XXXX"><input id="a_school" placeholder="School Name"></div>
-    <div class="row"><input id="a_admin" placeholder="Admin Full Name"><input id="a_email" placeholder="Admin Email"></div>
-    <div class="row"><input id="a_phone" placeholder="Phone"><input id="a_pass" type="password" placeholder="Create Admin Password"></div>
-    <button onclick="doActivate()">Activate School</button> <span id="activateMsg" class="small"></span>
-  </div>
-  <p class="small">A Patent Global Software Developed by Mr. B — The Innovation Oracle • https://quizorahybrid.pages.dev</p>
-</div>
-
-<!-- DASHBOARD -->
-<div id="view-dash" class="hidden">
-  <div class="card"><h2 id="dashTitle">Dashboard</h2><div id="dashInfo"></div><div id="schoolCodeBox"></div></div>
-
-  <!-- STUDENTS -->
+<div class="wrap hidden" id="view-dash">
+  <div class="card"><h2 id="dashTitle">Dashboard</h2><div id="dashInfo"></div><div id="schoolCodeBox"></div><div id="superBox"></div></div>
   <div id="sec-students" class="card">
     <h3>👩‍🎓 Students <span class="pill">A-Z: First → Middle → Surname</span></h3>
     <div class="row"><input id="f_class" placeholder="Filter by Class e.g. JSS 1"><button onclick="loadStudents()">Filter / Refresh</button></div>
-    <div id="studentList"></div>
-    <hr>
-    <h4>➕ Add / Update Student — Full Profile (Principal fills)</h4>
+    <div id="studentList"></div><hr><h4>➕ Add Student — Full Profile</h4>
     <div class="row3"><input id="s_first" placeholder="First Name *"><input id="s_middle" placeholder="Middle Name"><input id="s_surname" placeholder="Surname *"></div>
-    <div class="row"><input id="s_reg" placeholder="Reg No *"><input id="s_class" placeholder="Class e.g. JSS 1 *"></div>
-    <div class="row3"><select id="s_gender"><option value="">Gender</option><option>Male</option><option>Female</option></select><input id="s_dob" type="date"><input id="s_birth" placeholder="Order of Birth e.g. 1st, 2nd"></div>
+    <div class="row"><input id="s_reg" placeholder="Reg No *"><input id="s_class" placeholder="Class *"></div>
+    <div class="row3"><select id="s_gender"><option value="">Gender</option><option>Male</option><option>Female</option></select><input id="s_dob" type="date"><input id="s_birth" placeholder="Order of Birth e.g. 1st"></div>
     <div class="row"><input id="s_religion" placeholder="Religion"><input id="s_address" placeholder="Contact Address"></div>
     <div class="row3"><input id="s_parent" placeholder="Parent Name"><input id="s_pphone" placeholder="Parent Phone"><input id="s_pocc" placeholder="Parent Occupation"></div>
     <div class="row3"><input id="s_village" placeholder="Village"><input id="s_lga" placeholder="LGA of Origin"><input id="s_state" placeholder="State of Origin"></div>
@@ -98,46 +154,31 @@ img.passport{width:90px;height:90px;object-fit:cover;border-radius:50%;border:2p
     <button onclick="saveStudent()">Save Student → Generate Parent Passkey</button>
     <div id="newPasskey" class="hidden"><p>✅ Give this Passkey to THIS parent ONLY:</p><div class="pass" id="newPasskeyVal"></div><p class="small" id="newPasskeyFor"></p></div>
   </div>
-
-  <!-- TEACHERS -->
-  <div id="sec-teachers" class="card">
-    <h3>👨‍🏫 Teachers <span class="pill">A-Z Automatic</span></h3>
-    <div id="teacherList"></div>
-    <hr><h4>➕ Add Teacher</h4>
+  <div id="sec-teachers" class="card"><h3>👨‍🏫 Teachers</h3><div id="teacherList"></div><hr><h4>➕ Add Teacher</h4>
     <div class="row"><input id="t_name" placeholder="Teacher Full Name"><input id="t_email" placeholder="Teacher Email"></div>
-    <div class="row"><input id="t_pass" placeholder="Teacher Password (6+)"><select id="t_role"><option value="teacher">Subject Teacher</option><option value="teacher">Class Teacher (tick below)</option><option value="non_teaching">Non-Teaching Staff</option><option value="vice_principal">Vice Principal</option><option value="principal">Principal</option></select></div>
-    <label><input type="checkbox" id="t_isClass"> Make this teacher a Class Teacher</label>
-    <button onclick="addTeacher()">Add Teacher</button>
-    <hr><h4>📌 Assign Subject to Teacher</h4>
-    <div class="row"><input id="as_teacher" placeholder="Teacher ID (copy from list)"><input id="as_subject" placeholder="Subject ID / Name"></div>
-    <div class="row"><input id="as_class" placeholder="Class e.g. JSS 1"><button onclick="assignTeacher()">Assign Subject</button></div>
-    <p class="small">Subject Teacher sees ONLY his assigned subject. Class Teacher sees ALL subjects in his class. Principal sees ALL.</p>
+    <div class="row"><input id="t_pass" placeholder="Teacher Password"><select id="t_role"><option value="teacher">Subject / Class Teacher</option><option value="non_teaching">Non-Teaching Staff</option><option value="vice_principal">Vice Principal</option><option value="principal">Principal</option></select></div>
+    <label><input type="checkbox" id="t_isClass"> Make Class Teacher</label><button onclick="addTeacher()">Add Teacher</button>
+    <hr><h4>📌 Assign Subject</h4><div class="row"><input id="as_teacher" placeholder="Teacher ID"><input id="as_subject" placeholder="Subject ID / Name"></div><div class="row"><input id="as_class" placeholder="Class"><button onclick="assignTeacher()">Assign</button></div>
   </div>
-
-  <!-- DOCUMENTS -->
-  <div id="sec-docs" class="card">
-    <h3>📜 School Policy, Code of Conduct, Timetables</h3>
-    <p class="small">Principal uploads once — shows on EVERYONE'S portal for reference.</p>
-    <div class="row"><select id="d_kind"><option value="school_policy">School Policy</option><option value="code_of_conduct">Code of Conduct</option><option value="class_timetable">Class Timetable</option><option value="exam_timetable">Exam Timetable</option></select><input id="d_title" placeholder="Title e.g. 2025/2026 Class Timetable"></div>
-    <div class="row"><input id="d_class" placeholder="Class (leave blank for All)"><input id="d_file" type="file" accept="image/*,.pdf"></div>
-    <button onclick="uploadDoc()">Upload Document</button>
-    <div id="docList"></div>
-  </div>
-
-  <!-- ANNOUNCEMENTS -->
-  <div id="sec-announce" class="card"><h3>📢 Announcements</h3><div id="annList">Loading...</div></div>
-  <!-- SETTINGS -->
-  <div id="sec-settings" class="card"><h3>⚙️ Settings</h3><div id="settingsBox"></div><button onclick="regenCode()">Regenerate School Code (Old code stops working)</button></div>
+  <div id="sec-docs" class="card"><h3>📜 School Policy, Code of Conduct, Timetables</h3>
+    <div class="row"><select id="d_kind"><option value="school_policy">School Policy</option><option value="code_of_conduct">Code of Conduct</option><option value="class_timetable">Class Timetable</option><option value="exam_timetable">Exam Timetable</option></select><input id="d_title" placeholder="Title"></div>
+    <div class="row"><input id="d_class" placeholder="Class (blank = All)"><input id="d_file" type="file" accept="image/*,.pdf"></div>
+    <button onclick="uploadDoc()">Upload</button><div id="docList"></div></div>
+  <div id="sec-announce" class="card"><h3>📢 Announcements</h3><div id="annList"></div></div>
+  <div id="sec-settings" class="card"><h3>⚙️ Settings</h3><div id="settingsBox"></div><button onclick="regenCode()">Regenerate School Code</button></div>
 </div>
 
-</div>
 <script>
 const API="https://quizorahybrid-api.ekpobassey01.workers.dev";
-let token=localStorage.getItem("qzh_token")||"", me=null, isParent=false;
+let token=localStorage.getItem("qzh_token")||"", me=null;
+function openLogin(which){
+  ["login-staff","login-parent","login-super"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+  document.getElementById("login-"+which).classList.remove("hidden");
+  document.getElementById("login-"+which).scrollIntoView({behavior:"smooth"});
+}
 function toggleMenu(){document.getElementById("drawer").classList.toggle("open")}
 function show(sec){
  toggleMenu();
- // Hide all, show one - dropdown reveals menus without crowding dashboard
  ["sec-students","sec-teachers","sec-docs","sec-announce","sec-settings"].forEach(id=>document.getElementById(id).classList.add("hidden"));
  if(sec==="docs") document.getElementById("sec-docs").classList.remove("hidden");
  if(sec==="announce") document.getElementById("sec-announce").classList.remove("hidden");
@@ -147,88 +188,48 @@ function show(sec){
  if(sec==="dashboard"){["sec-students","sec-teachers","sec-docs","sec-announce"].forEach(id=>document.getElementById(id).classList.remove("hidden"))}
  window.scrollTo({top:0,behavior:"smooth"});
 }
+function goHome(){ document.getElementById("view-dash").classList.add("hidden"); document.getElementById("dashTop").classList.remove("show"); document.getElementById("frontpage").classList.remove("hidden"); window.scrollTo({top:0}); }
 function buildMenu(){
  const m=document.getElementById("menuItems"); if(!me) return;
- let items=[["dashboard","🏠 Dashboard"],["docs","📜 Policy & Timetables"],["announce","📢 Announcements"],["settings","⚙️ Settings"]];
- if(me.role==="parent"){ items=[["dashboard","👶 My Child"],["docs","📜 Policy & Timetables"],["announce","📢 Announcements"]]; }
- else if(me.role==="non_teaching"){ items=[["announce","📢 Announcements"],["docs","📜 Policy & Timetables"]]; }
- else if(me.role==="teacher"){ items=[["dashboard","🏠 My Dashboard"],["students","👩‍🎓 My Students"],["docs","📜 Policy & Timetables"],["announce","📢 Announcements"]]; }
- else { items=[["dashboard","🏠 Dashboard"],["students","👩‍🎓 Students"],["teachers","👨‍🏫 Teachers"],["docs","📜 Policy & Timetables"],["announce","📢 Announcements"],["settings","⚙️ Settings"]]; }
+ let items=[];
+ if(me.role==="super_admin") items=[["dashboard","👑 Super Admin — All Schools"],["announce","📢 Announcements"],["settings","⚙️ Settings"]];
+ else if(me.role==="parent") items=[["dashboard","👶 My Child"],["docs","📜 Policy & Timetables"],["announce","📢 Announcements"]];
+ else if(me.role==="non_teaching") items=[["announce","📢 Announcements"],["docs","📜 Policy & Timetables"]];
+ else if(me.role==="teacher") items=[["dashboard","🏠 My Dashboard"],["students","👩‍🎓 My Students"],["docs","📜 Policy & Timetables"],["announce","📢 Announcements"]];
+ else items=[["dashboard","🏠 Dashboard"],["students","👩‍🎓 Students"],["teachers","👨‍🏫 Teachers"],["docs","📜 Policy & Timetables"],["announce","📢 Announcements"],["settings","⚙️ Settings"]];
  m.innerHTML=items.map(([k,l])=>`<button class="mItem" onclick="show('${k}')">${l}</button>`).join("");
- document.getElementById("menuWho").innerHTML=`<b>${me.fullName||me.email}</b><br>${me.role} • ${me.institutionId||""}`;
+ document.getElementById("menuWho").innerHTML=`<b>${me.fullName||me.email}</b><br>${me.role}`;
  document.getElementById("topUser").textContent=me.fullName+" ("+me.role+")";
 }
-async function api(p,method="GET",body=null){
- const r=await fetch(API+p,{method,headers:{ "Content-Type":"application/json", ...(token?{Authorization:"Bearer "+token}:{})},body:body?JSON.stringify(body):null});
- return r.json();
-}
-async function doLogin(){
- const d=await api("/auth/login","POST",{email:l_email.value,password:l_pass.value,schoolPin:l_code.value});
- if(!d.ok&&d.error) return alert(d.error);
- token=d.token; localStorage.setItem("qzh_token",token); me=d.user; isParent=false; enterDash();
-}
-async function doParentLogin(){
- const d=await api("/auth/parent-login","POST",{schoolCode:p_code.value,regNo:p_reg.value,parentPasskey:p_pass.value});
- if(!d.ok&&d.error) return alert(d.error);
- token=d.token; localStorage.setItem("qzh_token",token); me=d.user; isParent=true; enterDash();
- alert("Welcome Parent. You can only see "+(d.child?.fullName||"your child"));
-}
-async function doActivate(){
- const d=await api("/activate","POST",{pin:a_pin.value,institutionName:a_school.value,adminName:a_admin.value,email:a_email.value,phone:a_phone.value,password:a_pass.value});
- if(d.error) return alert(d.error);
- document.getElementById("activateMsg").textContent="✅ Activated! School Code: "+(d.schoolCode||"Check Dashboard")+" — Login now as Admin.";
- alert("School Activated! Your School Code: "+d.schoolCode+" — Save it, give it to teachers.");
-}
+async function api(p,method="GET",body=null){ const r=await fetch(API+p,{method,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:body?JSON.stringify(body):null}); return r.json(); }
+async function doLogin(){ const d=await api("/auth/login","POST",{email:l_email.value,password:l_pass.value,schoolPin:l_code.value}); if(d.error) return alert(d.error); token=d.token; localStorage.setItem("qzh_token",token); me=d.user; enterDash(); }
+async function doSuperLogin(){ const d=await api("/auth/login","POST",{email:s_email.value,password:s_pass.value}); if(d.error) return alert(d.error); if(d.user.role!=="super_admin") return alert("This is not a Super Admin account. Use Staff Login."); token=d.token; localStorage.setItem("qzh_token",token); me=d.user; enterDash(); }
+async function doParentLogin(){ const d=await api("/auth/parent-login","POST",{schoolCode:p_code.value,regNo:p_reg.value,parentPasskey:p_pass.value}); if(d.error) return alert(d.error); token=d.token; localStorage.setItem("qzh_token",token); me=d.user; enterDash(); alert("Welcome Parent. You can only see "+(d.child?.fullName||"your child")); }
+async function doActivate(){ const d=await api("/activate","POST",{pin:a_pin.value,institutionName:a_school.value,adminName:a_admin.value,email:a_email.value,phone:a_phone.value,password:a_pass.value}); if(d.error) return alert(d.error); document.getElementById("activateMsg").textContent="✅ Activated! School Code: "+(d.schoolCode||""); alert("School Activated! School Code: "+d.schoolCode); }
 async function enterDash(){
- document.getElementById("view-login").classList.add("hidden");
- document.getElementById("view-dash").classList.remove("hidden");
- document.getElementById("logoutBtn").style.display="inline-block";
+ document.getElementById("frontpage").classList.add("hidden"); document.getElementById("view-dash").classList.remove("hidden"); document.getElementById("dashTop").classList.add("show");
  buildMenu(); show("dashboard");
- const inst=await api("/institution/me"); 
- document.getElementById("dashTitle").textContent="Welcome, "+me.fullName;
+ document.getElementById("dashTitle").textContent = me.role==="super_admin" ? "👑 Super Admin — Mr. B" : "Welcome, "+me.fullName;
+ if(me.role==="super_admin"){ document.getElementById("superBox").innerHTML=`<div class="docBox">👑 <b>Super Admin Mode</b><br><span class="small">You can see ALL schools, generate PINs, suspend schools, view payments. Use your Super Admin API: /admin/overview</span><br><button onclick="loadSuper()">Load All Schools</button><div id="superList"></div></div>`; return; }
+ const inst=await api("/institution/me");
  document.getElementById("dashInfo").innerHTML=`Role: <b>${me.role}</b> • School Code: <b>${inst.schoolCode||""}</b>`;
- document.getElementById("schoolCodeBox").innerHTML=inst.schoolCode?`<div class="docBox">🏫 <b>Your School Code:</b> <span class="pass">${inst.schoolCode}</span><br><span class="small">Give this code to Teachers, Students & Parents. Without it they cannot login.</span></div>`:"";
+ document.getElementById("schoolCodeBox").innerHTML=inst.schoolCode?`<div class="docBox">🏫 <b>Your School Code:</b> <span class="pass">${inst.schoolCode}</span></div>`:"";
  document.getElementById("settingsBox").innerHTML=`School Code: <b>${inst.schoolCode||""}</b><br>Expiry: ${inst.institution?.subscription_expiry||""}`;
  loadStudents(); loadTeachers(); loadDocs(); loadAnn();
 }
+async function loadSuper(){ const d=await api("/admin/overview"); if(d.error) return alert(d.error); document.getElementById("superList").innerHTML=`<b>Schools: ${d.stats.institutions} • Students: ${d.stats.students} • Teachers: ${d.stats.teachers}</b><br>`+d.institutions.map(i=>`${i.name} — ${i.school_code||""} — ${i.status} — Exp: ${i.subscription_expiry||""}`).join("<br>"); }
 function logout(){localStorage.removeItem("qzh_token");location.reload()}
-async function loadStudents(){
- const cls=document.getElementById("f_class").value;
- const d=await api("/school/students?class="+encodeURIComponent(cls));
- if(d.error) return document.getElementById("studentList").innerHTML=d.error;
- document.getElementById("studentList").innerHTML=`<table><tr><th>Name (A-Z)</th><th>Reg</th><th>Class</th><th>Parent Passkey</th><th>Action</th></tr>${d.students.map(s=>`<tr><td>${s.passport_url?`<img class="passport" src="${s.passport_url}"> `:""}${s.first_name||""} ${s.middle_name||""} ${s.surname||""}<br><span class="small">${s.parent_name||""} • ${s.parent_phone||""}</span></td><td>${s.reg_no}</td><td>${s.class_name}</td><td>${s.parent_passkey?`<b>${s.parent_passkey}</b><br><button onclick="regenPass('${s.id}')">Regen</button>`:"—"}</td><td><button onclick="delStudent('${s.id}')">View</button></td></tr>`).join("")}</table>`;
-}
-async function loadTeachers(){
- const d=await api("/users"); if(d.error) return document.getElementById("teacherList").innerHTML=d.error;
- const ts=d.users.filter(u=>["teacher","lecturer","vice_principal","principal","non_teaching"].includes(u.role));
- document.getElementById("teacherList").innerHTML=`<table><tr><th>Name (A-Z)</th><th>Role</th><th>ID</th><th>Action</th></tr>${ts.map(t=>`<tr><td>${t.first_name||""} ${t.middle_name||""} ${t.surname||""} ${t.full_name}</td><td>${t.role}</td><td class="small">${t.id}</td><td><button style="background:#ff4d4d;color:#fff" onclick="deleteTeacher('${t.id}','${t.full_name}')">Delete Teacher</button></td></tr>`).join("")}</table>`;
-}
-async function saveStudent(){
- const full=[s_first.value,s_middle.value,s_surname.value].filter(Boolean).join(" ");
- let passport="";
- if(s_passport.files[0]){ passport=await fileToData(s_passport.files[0]); }
- const d=await api("/school/students","POST",{students:[{fullName:full,regNo:s_reg.value,className:s_class.value,gender:s_gender.value,dateOfBirth:s_dob.value,birthOrder:s_birth.value,religion:s_religion.value,contactAddress:s_address.value,parentName:s_parent.value,parentPhone:s_pphone.value,parentOccupation:s_pocc.value,village:s_village.value,lgaOrigin:s_lga.value,stateOrigin:s_state.value,passportUrl:passport}]});
- if(d.error) return alert(d.error);
- const c=d.created?.[0]; if(c){ document.getElementById("newPasskey").classList.remove("hidden"); document.getElementById("newPasskeyVal").textContent=c.parentPasskey; document.getElementById("newPasskeyFor").textContent="For: "+c.fullName+" ("+c.regNo+") — Give to parent ONLY."; }
- loadStudents();
-}
-async function regenPass(sid){ const d=await api("/school/students/"+sid+"/parent-passkey","POST",{}); if(d.error) return alert(d.error); alert("New Passkey for "+d.fullName+": "+d.parentPasskey); loadStudents(); }
-function delStudent(id){ alert("Student profile is in the list. Use Principal to edit / view full profile in next update."); }
-async function addTeacher(){
- const d=await api("/users","POST",{fullName:t_name.value,email:t_email.value,password:t_pass.value,role:t_role.value});
- if(d.error) return alert(d.error); alert("Teacher added. Now assign subject below using Teacher ID: "+d.id); loadTeachers();
-}
-async function deleteTeacher(id,name){ if(!confirm("Delete "+name+"? His login will stop immediately.")) return; const d=await api("/users/"+id,"DELETE"); if(d.error) return alert(d.error); alert(name+" deleted."); loadTeachers(); }
-async function assignTeacher(){ const d=await api("/teacher-assignments","POST",{teacherId:as_teacher.value,subjectId:as_subject.value,className:as_class.value,isClassTeacher:document.getElementById("t_isClass").checked}); if(d.error) return alert(d.error); alert("Assigned!"); }
-async function uploadDoc(){
- let data=""; if(d_file.files[0]) data=await fileToData(d_file.files[0]);
- const d=await api("/school/documents","POST",{kind:d_kind.value,title:d_title.value,className:d_class.value,dataUrl:data,fileName:d_file.files[0]?.name||""});
- if(d.error) return alert(d.error); alert("Uploaded — now visible on everyone's portal"); loadDocs();
-}
-async function loadDocs(){ const d=await api("/school/documents"); if(d.error) return; document.getElementById("docList").innerHTML=d.documents.map(x=>`<div class="docBox"><b>${x.kind}</b> — ${x.title} ${x.class_name?`• Class ${x.class_name}`:"• All Classes"} <a href="${x.data_url}" target="_blank">Open</a></div>`).join("")||"No documents yet"; }
-async function loadAnn(){ const d=await api("/announcements"); document.getElementById("annList").innerHTML=(d.announcements||[]).map(a=>`<div class="docBox"><b>${a.title}</b><br>${a.message}</div>`).join("")||"No announcements"; }
-async function regenCode(){ if(!confirm("Regenerate? Old School Code will stop working for all teachers.")) return; const d=await api("/institution/regenerate-code","POST",{}); if(d.error) return alert(d.error); alert("New School Code: "+d.schoolCode); enterDash(); }
+async function loadStudents(){ const d=await api("/school/students?class="+encodeURIComponent(document.getElementById("f_class").value)); if(d.error) return document.getElementById("studentList").innerHTML=d.error; document.getElementById("studentList").innerHTML=`<table><tr><th>Name</th><th>Reg</th><th>Class</th><th>Parent Passkey</th></tr>${d.students.map(s=>`<tr><td>${s.passport_url?`<img class="passport" src="${s.passport_url}"> `:""}${s.first_name||""} ${s.middle_name||""} ${s.surname||""}</td><td>${s.reg_no}</td><td>${s.class_name}</td><td>${s.parent_passkey?`<b>${s.parent_passkey}</b> <button onclick="regenPass('${s.id}')">Regen</button>`:"—"}</td></tr>`).join("")}</table>`; }
+async function loadTeachers(){ const d=await api("/users"); if(d.error) return document.getElementById("teacherList").innerHTML=d.error; const ts=d.users.filter(u=>["teacher","lecturer","vice_principal","principal","non_teaching"].includes(u.role)); document.getElementById("teacherList").innerHTML=`<table><tr><th>Name</th><th>Role</th><th>ID</th><th>Action</th></tr>${ts.map(t=>`<tr><td>${t.full_name}</td><td>${t.role}</td><td class="small">${t.id}</td><td><button style="background:#ff4d4d;color:#fff" onclick="deleteTeacher('${t.id}','${t.full_name}')">Delete</button></td></tr>`).join("")}</table>`; }
+async function saveStudent(){ const full=[s_first.value,s_middle.value,s_surname.value].filter(Boolean).join(" "); let passport=""; if(s_passport.files[0]) passport=await fileToData(s_passport.files[0]); const d=await api("/school/students","POST",{students:[{fullName:full,regNo:s_reg.value,className:s_class.value,gender:s_gender.value,dateOfBirth:s_dob.value,birthOrder:s_birth.value,religion:s_religion.value,contactAddress:s_address.value,parentName:s_parent.value,parentPhone:s_pphone.value,parentOccupation:s_pocc.value,village:s_village.value,lgaOrigin:s_lga.value,stateOrigin:s_state.value,passportUrl:passport}]}); if(d.error) return alert(d.error); const c=d.created?.[0]; if(c){document.getElementById("newPasskey").classList.remove("hidden");document.getElementById("newPasskeyVal").textContent=c.parentPasskey;document.getElementById("newPasskeyFor").textContent="For: "+c.fullName;} loadStudents(); }
+async function regenPass(sid){const d=await api("/school/students/"+sid+"/parent-passkey","POST",{}); if(d.error) return alert(d.error); alert("New Passkey: "+d.parentPasskey); loadStudents();}
+async function addTeacher(){const d=await api("/users","POST",{fullName:t_name.value,email:t_email.value,password:t_pass.value,role:t_role.value}); if(d.error) return alert(d.error); alert("Teacher added: "+d.id); loadTeachers();}
+async function deleteTeacher(id,name){if(!confirm("Delete "+name+"?"))return; const d=await api("/users/"+id,"DELETE"); if(d.error) return alert(d.error); alert("Deleted"); loadTeachers();}
+async function assignTeacher(){const d=await api("/teacher-assignments","POST",{teacherId:as_teacher.value,subjectId:as_subject.value,className:as_class.value,isClassTeacher:document.getElementById("t_isClass").checked}); if(d.error) return alert(d.error); alert("Assigned!");}
+async function uploadDoc(){let data=""; if(d_file.files[0]) data=await fileToData(d_file.files[0]); const d=await api("/school/documents","POST",{kind:d_kind.value,title:d_title.value,className:d_class.value,dataUrl:data}); if(d.error) return alert(d.error); alert("Uploaded"); loadDocs();}
+async function loadDocs(){const d=await api("/school/documents"); if(d.error) return; document.getElementById("docList").innerHTML=d.documents.map(x=>`<div class="docBox"><b>${x.kind}</b> — ${x.title} <a href="${x.data_url}" target="_blank">Open</a></div>`).join("")||"No docs";}
+async function loadAnn(){const d=await api("/announcements"); document.getElementById("annList").innerHTML=(d.announcements||[]).map(a=>`<div class="docBox"><b>${a.title}</b><br>${a.message}</div>`).join("")||"No announcements";}
+async function regenCode(){if(!confirm("Regenerate? Old code stops working"))return; const d=await api("/institution/regenerate-code","POST",{}); if(d.error) return alert(d.error); alert("New Code: "+d.schoolCode); enterDash();}
 function fileToData(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
-// Auto-login if token exists
 (async()=>{ if(token){ const m=await api("/auth/me"); if(m.ok){me=m.user; enterDash();} } })();
 </script></body></html>
