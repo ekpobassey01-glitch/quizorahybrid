@@ -1,64 +1,30 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>QuizoraHybrid — ONE PORTAL</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#050d26;color:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#050d26;color:#fff;min-height:100vh}
 a{color:#f5c542}
-/* ===== POSTER TOP ===== */
-.poster{background:radial-gradient(ellipse at 20% 0%,#1a2f6a 0%,#071233 45%,#050d26 100%);position:relative;overflow:hidden;padding:0 0 10px}
-.poster:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 80% 60%,rgba(245,197,66,.18),transparent 55%),radial-gradient(ellipse at 10% 80%,rgba(245,197,66,.15),transparent 50%)}
-.topbar{position:relative;max-width:1250px;margin:0 auto;padding:14px 18px;display:flex;justify-content:space-between;align-items:flex-start}
-.brand{display:flex;gap:12px;align-items:center}
-.qlogo{position:relative;width:92px;height:92px;flex-shrink:0}
-.qring{position:absolute;inset:0;border-radius:50%;border:4px solid #f5c542;box-shadow:0 0 35px rgba(245,197,66,.95),0 0 70px rgba(245,197,66,.5);transform:rotate(-12deg)}
-.qring2{position:absolute;inset:8px;border-radius:50%;border:2px solid rgba(245,197,66,.6)}
-.q{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900;color:#f5c542;text-shadow:0 0 18px #f5c542,0 0 35px rgba(245,197,66,.9)}
-.brandText h1{margin:0;font-size:38px;line-height:1;letter-spacing:1px}.brandText h1 span{color:#f5c542}
-.brandText p{margin:4px 0 0;font-size:15px;letter-spacing:2px;opacity:.95}
-.premiumTag{display:inline-block;margin-top:8px;background:rgba(245,197,66,.12);border:1px solid #f5c542;color:#f5c542;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:800;letter-spacing:1px}
-.topRight{text-align:right}
-.badge{display:inline-block;background:linear-gradient(180deg,#1a2f6a,#0a1a4a);border:1px solid #f5c542;border-radius:20px;padding:7px 14px;font-size:12px;font-weight:800;letter-spacing:1px}
-.logins{margin-top:10px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-.navBtn{padding:11px 18px;border-radius:22px;border:1.5px solid #f5c542;background:rgba(255,255,255,.06);color:#f5c542;font-weight:800;cursor:pointer;font-size:14px}
-.navBtn.gold{background:linear-gradient(180deg,#ffe27a,#f5c542);color:#071233;border:0;box-shadow:0 6px 22px rgba(245,197,66,.5)}
-/* ===== HERO - TABLET + ONE PORTAL ===== */
-.heroGrid{position:relative;max-width:1250px;margin:6px auto 0;padding:10px 18px 0;display:grid;grid-template-columns:1.25fr .95fr;gap:20px;align-items:center}
-@media(max-width:820px){.heroGrid{grid-template-columns:1fr;text-align:center}.brandText h1{font-size:30px}}
-.tabletWrap{position:relative}
-.tablet{background:#0a1a4a;border:3px solid #f5c542;border-radius:20px;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 40px rgba(245,197,66,.25);transform:rotate(-1deg)}
-.tabletTop{display:flex;align-items:center;gap:8px;padding:4px 6px 10px;border-bottom:1px solid #2a4a9a}.dot{width:10px;height:10px;border-radius:50%;background:#f5c542}
-.dashMock{background:#fff;color:#071233;border-radius:12px;padding:12px;text-align:left}
-.dashMock h3{margin:0;font-size:16px}.dashMock p{margin:2px 0;font-size:12px;color:#555}
-.kpis{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin:10px 0}.kpi{background:#f0f4ff;border-radius:10px;padding:10px}.kpi b{font-size:18px;display:block}.kpi span{font-size:11px;color:#555}
-.chart{height:72px;background:linear-gradient(180deg,#eaf0ff,#fff);border-radius:10px;position:relative;overflow:hidden}.chart:after{content:"📈 96% Attendance";position:absolute;right:8px;top:8px;font-size:11px;background:#071233;color:#fff;padding:4px 8px;border-radius:12px}
-.phone{position:absolute;right:-10px;bottom:-18px;width:150px;background:#0a1a4a;border:2px solid #f5c542;border-radius:20px;padding:8px;box-shadow:0 15px 35px rgba(0,0,0,.5);z-index:2}
-.phoneMock{background:#fff;color:#071233;border-radius:12px;padding:8px;text-align:left;font-size:12px}
-.heroRight h2{font-size:78px;line-height:.95;margin:0;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.5)}
-.heroRight h2 span{color:#f5c542}
-.goldLine{height:6px;background:linear-gradient(90deg,#f5c542,transparent);border-radius:4px;margin:12px 0;box-shadow:0 0 20px rgba(245,197,66,.8)}
-.heroRight p{font-size:21px;line-height:1.5;opacity:.95;margin:10px 0}
-.trustRow{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:15px;font-weight:700}.trustRow span{background:rgba(255,255,255,.06);border:1px solid rgba(245,197,66,.35);padding:8px 12px;border-radius:14px}
-/* ===== CHILDREN + GLOBE ===== */
-.kidsBar{position:relative;max-width:1250px;margin:18px auto 0;padding:0 18px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
-.kids{font-size:64px;line-height:1;letter-spacing:2px}
-.globe{font-size:88px;line-height:1;text-shadow:0 0 30px rgba(245,197,66,.8)}
-.kidsText{text-align:center;flex:1}.kidsText h3{margin:0;letter-spacing:5px;color:#f5c542;font-size:18px}.kidsText p{margin:6px 0 0;font-size:18px}
-@media(max-width:820px){.kidsBar{flex-direction:column;align-items:center}.heroRight h2{font-size:52px}.globe{font-size:68px}}
-/* ===== PREMIUM FEATURES ===== */
-.featuresSec{max-width:1250px;margin:18px auto 0;padding:0 18px 10px}
-.featuresTitle{text-align:center}.featuresTitle h3{letter-spacing:6px;color:#f5c542;margin:0;font-size:20px}.featuresTitle p{font-size:19px;margin:6px 0 16px}
-.features{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px}
-@media(max-width:820px){.features{grid-template-columns:1fr 1fr}}
-.feat{background:linear-gradient(180deg,#12265e,#0a1a4a);border:1px solid rgba(245,197,66,.55);border-radius:16px;padding:18px;display:flex;gap:12px;align-items:flex-start}
-.featIcon{width:54px;height:54px;flex-shrink:0;border-radius:50%;border:2px solid #f5c542;display:flex;align-items:center;justify-content:center;font-size:26px;background:rgba(245,197,66,.12);box-shadow:0 0 18px rgba(245,197,66,.35)}
-.feat b{font-size:17px;line-height:1.2;display:block}.feat span{font-size:14px;opacity:.88;line-height:1.4;display:block;margin-top:5px}
-/* ===== WEBSITE + FOOTER ===== */
-.webBanner{max-width:1250px;margin:18px auto;padding:0 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.webBtn{flex:1;min-width:280px;background:linear-gradient(180deg,#ffe27a,#f5c542);color:#071233;border-radius:16px;padding:16px 20px;font-weight:900;font-size:20px;display:flex;justify-content:space-between;align-items:center}
-.webLink{font-size:18px;font-weight:800}
-.footer{background:#071233;border-top:2px solid #f5c542;text-align:center;padding:22px 16px}
-.footer h2{margin:0;font-size:34px}.footer h2 span{color:#f5c542}
-.footer p{margin:6px 0;font-size:16px}.footer small{letter-spacing:3px;color:#f5c542;font-size:13px}
-/* ===== MODALS / DASHBOARD (unchanged logic) ===== */
+.simple{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:radial-gradient(ellipse at 50% 35%,#1a2f6a 0%,#071233 55%,#050d26 100%)}
+.topSmall{letter-spacing:6px;font-size:13px;color:#f5c542;font-weight:800;margin-bottom:14px}
+.qwrap{position:relative;width:300px;height:300px;margin:4px auto 10px}
+@media(max-width:500px){.qwrap{width:240px;height:240px}}
+.qring{position:absolute;inset:0;border-radius:50%;border:8px solid #f5c542;box-shadow:0 0 70px rgba(245,197,66,1),0 0 140px rgba(245,197,66,.6),0 0 220px rgba(245,197,66,.35),inset 0 0 40px rgba(245,197,66,.5);animation:pulse 2.2s ease-in-out infinite}
+.qring2{position:absolute;inset:14px;border-radius:50%;border:2px solid rgba(245,197,66,.55)}
+.q{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:180px;font-weight:900;color:#f5c542;text-shadow:0 0 30px #f5c542,0 0 70px rgba(245,197,66,.95)}
+@media(max-width:500px){.q{font-size:140px}}
+@keyframes pulse{0%,100%{box-shadow:0 0 60px rgba(245,197,66,.85),0 0 130px rgba(245,197,66,.5)}50%{box-shadow:0 0 90px rgba(245,197,66,1),0 0 170px rgba(245,197,66,.7)}}
+/* NAME JUST BELOW Q */
+.brandBelow{font-size:38px;font-weight:900;letter-spacing:2px;margin:14px 0 0;line-height:1}.brandBelow span{color:#f5c542}
+.brandSub{font-size:13px;letter-spacing:4px;opacity:.85;margin:6px 0 0}
+.onePortal{font-size:46px;font-weight:900;letter-spacing:4px;margin:14px 0 4px}.onePortal span{color:#f5c542}
+.tagline{font-size:16px;opacity:.9;margin:0 0 22px}
+.logins{display:flex;flex-direction:column;gap:12px;width:100%;max-width:420px}
+.loginBtn{width:100%;padding:16px 20px;border-radius:28px;font-size:17px;font-weight:900;cursor:pointer;border:0;display:flex;align-items:center;justify-content:center;gap:10px}
+.loginBtn.gold{background:linear-gradient(180deg,#ffe27a,#f5c542);color:#071233;box-shadow:0 8px 28px rgba(245,197,66,.45)}
+.loginBtn.outline{background:transparent;border:2px solid #f5c542;color:#f5c542}
+.loginBtn.white{background:#fff;color:#071233}
+.loginBtn.blue{background:#1a2f6a;border:1px solid #f5c542;color:#fff}
+.smallNote{margin-top:14px;font-size:13px;opacity:.75}
+.powered{margin-top:26px;text-align:center}.powered p{margin:2px 0;font-size:15px;opacity:.9}.powered b{font-size:20px;color:#f5c542}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}
 .modalBox{background:#12265e;border:2px solid #f5c542;border-radius:18px;padding:22px;width:100%;max-width:440px;max-height:90vh;overflow:auto}
 .wrap{max-width:1100px;margin:0 auto;padding:16px}.card{background:#12265e;border:1px solid #2a4a9a;border-radius:16px;padding:16px;margin:12px 0}
@@ -80,38 +46,31 @@ img.passport{width:70px;height:70px;object-fit:cover;border-radius:50%;border:2p
 .statGrid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}@media(max-width:700px){.statGrid{grid-template-columns:1fr 1fr}}
 .stat{background:#0a1a4a;border:1px solid #2a4a9a;border-radius:14px;padding:14px;text-align:center}.stat b{font-size:24px;color:#f5c542;display:block}
 </style></head><body>
-<div id="frontpage"><div class="poster">
-<div class="topbar"><div class="brand"><div class="qlogo"><div class="qring"></div><div class="qring2"></div><div class="q">Q</div></div><div class="brandText"><h1>QUIZORA<span>HYBRID</span></h1><p>Digital School Administrator</p><span class="premiumTag">👑 PREMIUM FEATURES</span></div></div>
-<div class="topRight"><span class="badge">🌐 SMART • SECURE • SCALABLE</span><div class="logins"><button class="navBtn" onclick="openModal('staff')">Staff Login</button><button class="navBtn" onclick="openModal('parent')">Parent Login</button><button class="navBtn gold" onclick="openModal('super')">Super Admin</button></div></div></div>
-<div class="heroGrid"><div class="tabletWrap"><div class="tablet"><div class="tabletTop"><span class="dot"></span><span class="dot" style="background:#7ee787"></span><span class="dot" style="background:#ff4d4d"></span><span style="font-size:13px;margin-left:6px">QUIZORAHYBRID Dashboard</span></div><div class="dashMock"><h3>Welcome back, Administrator</h3><p>Greenfield International School — Lagos</p><div class="kpis"><div class="kpi">Students<b>1,284</b><span>+12%</span></div><div class="kpi">Teachers<b>86</b></div><div class="kpi">Attendance<b>96.4%</b></div><div class="kpi">Fees<b>₦4.2M</b></div></div><div class="chart"></div><p style="margin-top:10px">Recent Approvals • Results • Attendance • CBT Exams</p></div></div><div class="phone"><div class="phoneMock"><b>Good Morning, Mrs. Adeyemi</b><br><span>📓 Digital Diary • 12% • 12</span><br><span style="font-size:11px">Results • Fees • Attendance</span></div></div></div>
-<div class="heroRight"><h2>ONE<br>PORTAL<span style="color:#f5c542">.</span></h2><div class="goldLine"></div><p><b>Complete Digital School Management — For Smarter Schools, Brighter Futures.</b></p><div class="trustRow"><span>🛡️ Secure Cloud Platform</span><span>👥 For Schools Worldwide</span><span>📊 Real-Time Insights</span></div><div style="margin-top:18px"><button onclick="openModal('staff')" style="padding:16px 30px;font-size:18px;border-radius:28px;background:linear-gradient(180deg,#ffe27a,#f5c542);font-weight:900">🚀 START TODAY — Login</button> <button onclick="openModal('activate')" style="padding:16px 26px;font-size:18px;border-radius:28px;background:transparent;border:2px solid #f5c542;color:#f5c542;font-weight:900">🏫 Activate New School</button></div></div></div>
-<div class="kidsBar"><div class="kids">👧🏾👦🏾👧🏾👦🏾👧🏾</div><div class="kidsText"><h3>— PREMIUM FEATURES —</h3><p>Everything your school needs, in one powerful administrator.</p></div><div class="globe">🌍</div></div>
+<div id="frontpage"><div class="simple">
+<div class="topSmall">DIGITAL SCHOOL ADMINISTRATOR</div>
+<div class="qwrap"><div class="qring"></div><div class="qring2"></div><div class="q">Q</div></div>
+<div class="brandBelow">QUIZORA<span>HYBRID</span></div>
+<div class="brandSub">SMART • SECURE • SCALABLE</div>
+<div class="onePortal">ONE <span>PORTAL</span></div>
+<p class="tagline">One login. Your whole school.</p>
+<div class="logins">
+<button class="loginBtn gold" onclick="openModal('super')">🔐 Super Admin Login</button>
+<button class="loginBtn white" onclick="openModal('parent')">👨‍👩‍👧 Parent Login</button>
+<button class="loginBtn blue" onclick="openModal('staff')">👨‍🏫 Teacher Login</button>
+<button class="loginBtn outline" onclick="openModal('admin')">🏫 School Admin / Principal / Dean / HOD Login</button>
 </div>
-<div class="featuresSec"><div class="features">
-<div class="feat"><div class="featIcon">🏫</div><div><b>Complete School Portal</b><span>All school operations in one secure dashboard.</span></div></div>
-<div class="feat"><div class="featIcon">📝</div><div><b>Admissions</b><span>Streamlined online admissions &amp; enrollment.</span></div></div>
-<div class="feat"><div class="featIcon">📅</div><div><b>Digital Attendance Registers</b><span>Fast, accurate daily attendance tracking.</span></div></div>
-<div class="feat"><div class="featIcon">📖</div><div><b>Digital Diary Entry</b><span>Assignments, notes &amp; communication made digital.</span></div></div>
-<div class="feat"><div class="featIcon">📋</div><div><b>Digital Assessment Exam</b><span>Create, schedule &amp; manage exams digitally.</span></div></div>
-<div class="feat"><div class="featIcon">🧮</div><div><b>Auto Sum</b><span>Instant auto-calculation of scores &amp; totals.</span></div></div>
-<div class="feat"><div class="featIcon">✔️</div><div><b>Principal E-Approval of Results</b><span>Approve and publish results securely, online.</span></div></div>
-<div class="feat"><div class="featIcon">👨‍👩‍👧</div><div><b>Teacher and Parent E-Access</b><span>Dedicated access for teachers &amp; parents.</span></div></div>
-<div class="feat"><div class="featIcon">💰</div><div><b>Fees Validations</b><span>Track, verify &amp; reconcile fees with ease.</span></div></div>
-<div class="feat"><div class="featIcon">💻</div><div><b>CBT Entrance Exams</b><span>Computer-Based Testing for entrance exams.</span></div></div>
-<div class="feat"><div class="featIcon">🌍</div><div><b>Collate All Schools Worldwide</b><span>Connect and compare schools globally.</span></div></div>
-<div class="feat"><div class="featIcon">🏆</div><div><b>Filter Extraordinary Students</b><span>Identify top talent automatically.</span></div></div>
+<div class="smallNote">New School? <a href="#" onclick="openModal('activate');return false">Activate with PIN →</a> &nbsp;•&nbsp; <a href="#" onclick="openPay();return false">💰 Pay via Opay</a></div>
+<div class="powered"><p>Powered by</p><p><b>Mr. B (The Innovation Oracle)</b></p><p>🌐 quizorahybrid.pages.dev</p></div>
 </div></div>
-<div class="webBanner"><div class="webBtn"><span>🌐 https://quizorahybrid.pages.dev</span><span>→</span></div><div class="webLink">Visit now to get started ✨ &nbsp;•&nbsp; 💬 WhatsApp: 08147699555 &nbsp;•&nbsp; 💰 Opay: 8147699555 (Ekpo Bassey)</div></div>
-<div class="footer"><p>A Patent Global Software Developed by</p><h2>Mr. B - <span>The Innovation Oracle</span></h2><small>• INNOVATION • EXCELLENCE • GLOBAL IMPACT •</small></div>
-</div>
 
-<div class="modal" id="modal-staff"><div class="modalBox"><h3>Staff / Student Login</h3><input id="l_email" placeholder="Email"><input id="l_pass" type="password" placeholder="Password"><input id="l_code" placeholder="School Code e.g. QZH-XXXX"><button onclick="doLogin()" style="width:100%">Login → My School Portal</button><button class="ghost" onclick="closeModals()" style="width:100%">Close</button></div></div>
+<div class="modal" id="modal-staff"><div class="modalBox"><h3>👨‍🏫 Teacher Login</h3><input id="l_email" placeholder="Email"><input id="l_pass" type="password" placeholder="Password"><input id="l_code" placeholder="School Code e.g. QZH-XXXX"><button onclick="doLogin()" style="width:100%">Login → My School Portal</button><button class="ghost" onclick="closeModals()" style="width:100%">Close</button></div></div>
+<div class="modal" id="modal-admin"><div class="modalBox"><h3>🏫 School Admin / Principal / Dean / HOD Login</h3><input id="a2_email" placeholder="Email"><input id="a2_pass" type="password" placeholder="Password"><input id="a2_code" placeholder="School Code e.g. QZH-XXXX"><button onclick="doAdminLogin()" style="width:100%">Login → School Portal</button><button class="ghost" onclick="closeModals()" style="width:100%">Close</button></div></div>
 <div class="modal" id="modal-parent"><div class="modalBox"><h3>👨‍👩‍👧 Parent Login — One Child Only</h3><input id="p_code" placeholder="School Code"><input id="p_reg" placeholder="Child Reg No"><input id="p_pass" placeholder="Parent Passkey e.g. CHD-XXXXXX"><button onclick="doParentLogin()" style="width:100%;background:#7ee787">Login as Parent</button><button class="ghost" onclick="closeModals()" style="width:100%">Close</button></div></div>
 <div class="modal" id="modal-super"><div class="modalBox" style="border-color:#ff4d4d"><h3>🔐 Super Admin — Mr. B Only</h3><input id="s_email" placeholder="Super Admin Email"><input id="s_pass" type="password" placeholder="Super Admin Password"><button onclick="doSuperLogin()" style="width:100%;background:#ff4d4d;color:#fff">Login as Super Admin</button><button class="ghost" onclick="closeModals()" style="width:100%">Close</button></div></div>
 <div class="modal" id="modal-activate"><div class="modalBox"><h3>🏫 Activate New School with PIN</h3><input id="a_pin" placeholder="Activation PIN"><input id="a_school" placeholder="School Name"><input id="a_admin" placeholder="Admin Full Name"><input id="a_email" placeholder="Admin Email"><input id="a_phone" placeholder="Phone"><input id="a_pass" type="password" placeholder="Create Admin Password"><button onclick="doActivate()" style="width:100%">Activate School</button><button class="ghost" onclick="closeModals()" style="width:100%">Close</button><p class="small">PIN expires after 1 year. NOT transferable.</p><button onclick="openPay()" style="width:100%;background:#7ee787">💰 Pay via Opay — See Account</button></div></div>
 <div class="modal" id="modal-pay"><div class="modalBox"><h3>💰 Pay via Opay</h3><p>Pay your PIN / Subscription to:</p><div class="docBox"><b>Opay Account:</b> <span id="opayAcc">8147699555 (Ekpo Bassey)</span><br><span class="small">Send receipt on WhatsApp after payment.</span></div><button onclick="openWhats()" style="width:100%;background:#25D366;color:#fff">💬 Chat on WhatsApp — 08147699555</button><button class="ghost" onclick="closeModals()" style="width:100%">Close</button></div></div>
 
-<div class="dashTop" id="dashTop"><button class="menuBtn" onclick="toggleMenu()">☰</button><div class="logo">QUIZORA<span>HYBRID</span> <span class="small">Dashboard</span></div><div style="margin-left:auto" class="small" id="topUser"></div><button class="ghost" onclick="goHome()">🏠 Frontpage</button><button class="ghost" onclick="logout()">Logout</button></div>
+<div class="dashTop" id="dashTop"><button class="menuBtn" onclick="toggleMenu()">☰</button><div>QUIZORA<span style="color:#f5c542">HYBRID</span> <span class="small">Dashboard</span></div><div style="margin-left:auto" class="small" id="topUser"></div><button class="ghost" onclick="goHome()">🏠 Frontpage</button><button class="ghost" onclick="logout()">Logout</button></div>
 <div class="drawer" id="drawer"><div class="backdrop" onclick="toggleMenu()"></div><div class="panel"><h3>☰ Menu</h3><div class="small" id="menuWho"></div><div id="menuItems"></div><hr style="border-color:#2a4a9a"><button class="mItem" onclick="show('docs')">📜 School Policy & Timetables</button><button class="mItem" onclick="show('announce')">📢 Announcements</button><button class="mItem" onclick="show('settings')">⚙️ Settings / School Code</button><button class="mItem" onclick="goHome()">🏠 Back to Frontpage</button><button class="mItem" style="background:#ff4d4d;color:#fff" onclick="logout()">🚪 Logout</button></div></div>
 
 <div class="wrap hidden" id="view-dash">
@@ -149,6 +108,7 @@ function goHome(){document.getElementById("view-dash").classList.add("hidden");d
 function buildMenu(){const m=document.getElementById("menuItems");if(!me)return;let items=[];if(me.role==="super_admin")items=[["dashboard","👑 Super Admin Home"]];else if(me.role==="parent")items=[["dashboard","👶 My Child"],["docs","📜 Policy & Timetables"],["announce","📢 Announcements"]];else if(me.role==="non_teaching")items=[["announce","📢 Announcements"],["docs","📜 Policy & Timetables"]];else if(me.role==="teacher"||me.role==="lecturer")items=[["dashboard","🏠 My Dashboard"],["students","👩‍🎓 My Students"],["uni","🎓 University"],["docs","📜 Policy & Timetables"],["announce","📢 Announcements"]];else items=[["dashboard","🏠 Dashboard"],["students","👩‍🎓 Students"],["teachers","👨‍🏫 Teachers / Lecturers"],["uni","🎓 University / College"],["docs","📜 Policy & Timetables"],["announce","📢 Announcements"],["settings","⚙️ Settings"]];m.innerHTML=items.map(([k,l])=>`<button class="mItem" onclick="show('${k}')">${l}</button>`).join("");document.getElementById("menuWho").innerHTML=`<b>${me.fullName||me.email}</b><br>${me.role}`;document.getElementById("topUser").textContent=me.fullName+" ("+me.role+")"}
 async function api(p,method="GET",body=null){const r=await fetch(API+p,{method,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:body?JSON.stringify(body):null});return r.json()}
 async function doLogin(){const d=await api("/auth/login","POST",{email:l_email.value,password:l_pass.value,schoolPin:l_code.value});if(d.error)return alert(d.error);token=d.token;localStorage.setItem("qzh_token",token);me=d.user;closeModals();enterDash()}
+async function doAdminLogin(){const d=await api("/auth/login","POST",{email:a2_email.value,password:a2_pass.value,schoolPin:a2_code.value});if(d.error)return alert(d.error);token=d.token;localStorage.setItem("qzh_token",token);me=d.user;closeModals();enterDash()}
 async function doSuperLogin(){const d=await api("/auth/login","POST",{email:s_email.value,password:s_pass.value});if(d.error)return alert(d.error);if(d.user.role!=="super_admin")return alert("Not Super Admin. Use Staff Login.");token=d.token;localStorage.setItem("qzh_token",token);me=d.user;closeModals();enterDash()}
 async function doParentLogin(){const d=await api("/auth/parent-login","POST",{schoolCode:p_code.value,regNo:p_reg.value,parentPasskey:p_pass.value});if(d.error)return alert(d.error);token=d.token;localStorage.setItem("qzh_token",token);me=d.user;closeModals();enterDash();alert("Welcome Parent. You can only see "+(d.child?.fullName||"your child"))}
 async function doActivate(){const d=await api("/activate","POST",{pin:a_pin.value,institutionName:a_school.value,adminName:a_admin.value,email:a_email.value,phone:a_phone.value,password:a_pass.value});if(d.error)return alert(d.error);alert("School Activated! School Code: "+d.schoolCode);closeModals()}
