@@ -1,23 +1,117 @@
 export async function onRequestPost({ request, env }) {
-  const b = await request.json();
-  // STEP A: VERIFY PIN - unlock form
-  if(b.action==='verify'){
-    const p = await env.DB.prepare(`SELECT * FROM hybrid_pins WHERE pin=?`).first(b.pin);
-    if(!p) return Response.json({error:'Invalid PIN'});
-    if(p.status!=='Unused') return Response.json({error:'This PIN has already been used'});
-    return Response.json({ok:true});
+  try {
+    const b = await request.json();
+
+    const pin = String(b.pin || "").trim().toUpperCase();
+
+    if (!pin) {
+      return Response.json({
+        ok: false,
+        error: "Enter your registration PIN."
+      }, { status: 400 });
+    }
+
+    // Verify the PIN
+    if (b.action === "verify") {
+      const p = await env.CHALLENGE_DB.prepare(`
+        SELECT status
+        FROM challenge_pins
+        WHERE pin = ?
+      `).bind(pin).first();
+
+      if (!p || p.status !== "Unused") {
+        return Response.json({
+          ok: false,
+          error: "Invalid or already used PIN."
+        }, { status: 400 });
+      }
+
+      return Response.json({ ok: true });
+    }
+
+    // Submit registration
+    if (b.action === "submit") {
+      const school = String(b.school || "").trim();
+      const student = String(b.student_name || "").trim();
+      const category = String(b.category || "").trim();
+
+      const categories = [
+        "Primary",
+        "Junior Secondary",
+        "Senior Secondary"
+      ];
+
+      if (!school || !student ||
+          !categories.includes(category)) {
+        return Response.json({
+          ok: false,
+          error: "Complete all registration details."
+        }, { status: 400 });
+      }
+
+      const code = "QH-" +
+        crypto.randomUUID()
+          .replace(/-/g, "")
+          .slice(0, 12)
+          .toUpperCase();
+
+      const results = await env.CHALLENGE_DB.batch([
+        env.CHALLENGE_DB.prepare(`
+          INSERT INTO challenge_registrations
+          (
+            registration_code,
+            school_name,
+            student_name,
+            category,
+            amount,
+            payment_status
+          )
+          SELECT ?, ?, ?, ?, 2000, 'approved'
+          FROM challenge_pins
+          WHERE pin = ? AND status = 'Unused'
+        `).bind(code, school, student, category, pin),
+
+        env.CHALLENGE_DB.prepare(`
+          UPDATE challenge_pins
+          SET status = 'Used',
+              used_at = CURRENT_TIMESTAMP,
+              registration_id = (
+                SELECT id
+                FROM challenge_registrations
+                WHERE registration_code = ?
+              )
+          WHERE pin = ?
+            AND status = 'Unused'
+            AND EXISTS (
+              SELECT 1
+              FROM challenge_registrations
+              WHERE registration_code = ?
+            )
+        `).bind(code, pin, code)
+      ]);
+
+      if (results[0].meta.changes !== 1) {
+        return Response.json({
+          ok: false,
+          error: "Invalid or already used PIN."
+        }, { status: 400 });
+      }
+
+      return Response.json({
+        ok: true,
+        registration_code: code
+      });
+    }
+
+    return Response.json({
+      ok: false,
+      error: "Unknown action."
+    }, { status: 400 });
+
+  } catch (error) {
+    return Response.json({
+      ok: false,
+      error: "Registration could not be processed."
+    }, { status: 500 });
   }
-  // STEP B: SUBMIT FORM
-  if(b.action==='submit'){
-    const p = await env.DB.prepare(`SELECT * FROM hybrid_pins WHERE pin=?`).first(b.pin);
-    if(!p || p.status!=='Unused') return Response.json({error:'PIN invalid or already used'});
-    // Auto Form Number
-    const c = await env.DB.prepare(`SELECT COUNT(*) as n FROM hybrid_registrations`).first();
-    const form_number = 'QH-' + String((c.n||0)+1).padStart(3,'0');
-    await env.DB.prepare(`INSERT INTO hybrid_registrations (school,student_name,category,phone,password,tx_id,pin,form_number,status,created_at) VALUES (?,?,?,?,?,?,'Approved',?)`)
-      .bind(b.school,b.student_name,b.category,b.phone,b.password,b.tx_id||'',b.pin,form_number,new Date().toISOString()).run();
-    await env.DB.prepare(`UPDATE hybrid_pins SET status='Used', phone=? WHERE pin=?`).bind(b.phone,b.pin).run();
-    return Response.json({ok:true, form_number});
-  }
-  return Response.json({error:'Unknown'});
 }
