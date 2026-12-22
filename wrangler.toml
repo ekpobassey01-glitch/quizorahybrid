@@ -1,9 +1,0 @@
-name = "quizorahybrid-api"
-main = "worker.js"
-compatibility_date = "2025-01-01"
-workers_dev = true
-
-[[d1_databases]]
-binding = "DB"
-database_name = "quizorahybrid-db"
-database_id = "b8bf374d-56c8-45c9-9fb2-d5927466b09a"
