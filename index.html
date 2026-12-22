@@ -1,144 +1,48 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QuizoraHybrid — ONE PORTAL</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#050d26;color:#fff;min-height:100vh}
-a{color:#f5c542}
-.simple{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:radial-gradient(ellipse at 50% 35%,#1a2f6a 0%,#071233 55%,#050d26 100%)}
-.topSmall{letter-spacing:6px;font-size:13px;color:#f5c542;font-weight:800;margin-bottom:14px}
-.qwrap{position:relative;width:300px;height:300px;margin:4px auto 10px}
-@media(max-width:500px){.qwrap{width:240px;height:240px}}
-.qring{position:absolute;inset:0;border-radius:50%;border:8px solid #f5c542;box-shadow:0 0 70px rgba(245,197,66,1),0 0 140px rgba(245,197,66,.6),0 0 220px rgba(245,197,66,.35),inset 0 0 40px rgba(245,197,66,.5);animation:pulse 2.2s ease-in-out infinite}
-.qring2{position:absolute;inset:14px;border-radius:50%;border:2px solid rgba(245,197,66,.55)}
-.q{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:180px;font-weight:900;color:#f5c542;text-shadow:0 0 30px #f5c542,0 0 70px rgba(245,197,66,.95)}
-@media(max-width:500px){.q{font-size:140px}}
-@keyframes pulse{0%,100%{box-shadow:0 0 60px rgba(245,197,66,.85),0 0 130px rgba(245,197,66,.5)}50%{box-shadow:0 0 90px rgba(245,197,66,1),0 0 170px rgba(245,197,66,.7)}}
-/* NAME JUST BELOW Q */
-.brandBelow{font-size:38px;font-weight:900;letter-spacing:2px;margin:14px 0 0;line-height:1}.brandBelow span{color:#f5c542}
-.brandSub{font-size:13px;letter-spacing:4px;opacity:.85;margin:6px 0 0}
-.onePortal{font-size:46px;font-weight:900;letter-spacing:4px;margin:14px 0 4px}.onePortal span{color:#f5c542}
-.tagline{font-size:16px;opacity:.9;margin:0 0 22px}
-.logins{display:flex;flex-direction:column;gap:12px;width:100%;max-width:420px}
-.loginBtn{width:100%;padding:16px 20px;border-radius:28px;font-size:17px;font-weight:900;cursor:pointer;border:0;display:flex;align-items:center;justify-content:center;gap:10px}
-.loginBtn.gold{background:linear-gradient(180deg,#ffe27a,#f5c542);color:#071233;box-shadow:0 8px 28px rgba(245,197,66,.45)}
-.loginBtn.outline{background:transparent;border:2px solid #f5c542;color:#f5c542}
-.loginBtn.white{background:#fff;color:#071233}
-.loginBtn.blue{background:#1a2f6a;border:1px solid #f5c542;color:#fff}
-.smallNote{margin-top:14px;font-size:13px;opacity:.75}
-.powered{margin-top:26px;text-align:center}.powered p{margin:2px 0;font-size:15px;opacity:.9}.powered b{font-size:20px;color:#f5c542}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}
-.modalBox{background:#12265e;border:2px solid #f5c542;border-radius:18px;padding:22px;width:100%;max-width:440px;max-height:90vh;overflow:auto}
-.wrap{max-width:1100px;margin:0 auto;padding:16px}.card{background:#12265e;border:1px solid #2a4a9a;border-radius:16px;padding:16px;margin:12px 0}
-input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #2a4a9a;background:#0a1a4a;color:#fff;margin:6px 0}
-button{padding:12px 16px;border-radius:10px;border:0;background:#f5c542;color:#071233;font-weight:800;cursor:pointer;margin:4px 2px}
-button.ghost{background:transparent;border:1px solid #f5c542;color:#f5c542}.hidden{display:none!important}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-@media(max-width:650px){.row,.row3{grid-template-columns:1fr}}
-.dashTop{position:sticky;top:0;z-index:50;display:none;align-items:center;gap:12px;background:#0a1a4a;padding:12px 14px;border-bottom:2px solid #f5c542}.dashTop.show{display:flex}
-.menuBtn{font-size:22px;background:#f5c542;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;color:#071233;font-weight:800}
-.drawer{position:fixed;inset:0;z-index:300;display:none}.drawer.open{display:block}.backdrop{position:absolute;inset:0;background:rgba(0,0,0,.6)}
-.panel{position:absolute;left:0;top:0;bottom:0;width:300px;max-width:85vw;background:#0a1a4a;border-right:2px solid #f5c542;padding:16px;overflow:auto}
-.mItem{display:block;width:100%;text-align:left;background:#12265e;color:#fff;border:1px solid #2a4a9a;padding:12px;border-radius:12px;margin:6px 0;cursor:pointer}
-.small{font-size:13px;opacity:.85}.pill{background:#0a1a4a;padding:5px 9px;border-radius:20px;font-size:12px;border:1px solid #2a4a9a;display:inline-block;margin:2px}
-.pass{font-size:22px;letter-spacing:2px;color:#f5c542;font-weight:900}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;border-bottom:1px solid #2a4a9a;text-align:left}
-img.passport{width:70px;height:70px;object-fit:cover;border-radius:50%;border:2px solid #f5c542}
-.docBox{background:#0a1a4a;border:1px dashed #f5c542;border-radius:12px;padding:12px;margin:8px 0}
-.statGrid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}@media(max-width:700px){.statGrid{grid-template-columns:1fr 1fr}}
-.stat{background:#0a1a4a;border:1px solid #2a4a9a;border-radius:14px;padding:14px;text-align:center}.stat b{font-size:24px;color:#f5c542;display:block}
+<title>QuizoraHybrid — Inter-School Challenge</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#0f172a;color:#fff}
+header{padding:28px 16px;text-align:center;background:linear-gradient(135deg,#7c3aed,#db2777)}
+.wrap{max-width:900px;margin:auto;padding:16px}.card{background:#1e293b;border-radius:16px;padding:18px;margin:14px 0}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;margin:6px 0}
+button{width:100%;padding:13px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-weight:800;cursor:pointer;margin-top:8px}
+button.green{background:#16a34a}.msg{padding:10px;border-radius:10px;background:#14532d;margin-top:10px;display:none}
+.pill{display:inline-block;background:#334155;padding:6px 12px;border-radius:20px;font-size:12px;margin:2px}
 </style></head><body>
-<div id="frontpage"><div class="simple">
-<div class="topSmall">DIGITAL SCHOOL ADMINISTRATOR</div>
-<div class="qwrap"><div class="qring"></div><div class="qring2"></div><div class="q">Q</div></div>
-<div class="brandBelow">QUIZORA<span>HYBRID</span></div>
-<div class="brandSub">SMART • SECURE • SCALABLE</div>
-<div class="onePortal">ONE <span>PORTAL</span></div>
-<p class="tagline">One login. Your whole school.</p>
-<div class="logins">
-<button class="loginBtn gold" onclick="openModal('super')">🔐 Super Admin Login</button>
-<button class="loginBtn white" onclick="openModal('parent')">👨‍👩‍👧 Parent Login</button>
-<button class="loginBtn blue" onclick="openModal('staff')">👨‍🏫 Teacher Login</button>
-<button class="loginBtn outline" onclick="openModal('admin')">🏫 School Admin / Principal / Dean / HOD Login</button>
-</div>
-<div class="smallNote">New School? <a href="#" onclick="openModal('activate');return false">Activate with PIN →</a> &nbsp;•&nbsp; <a href="#" onclick="openPay();return false">💰 Pay via Opay</a></div>
-<div class="powered"><p>Powered by</p><p><b>Mr. B (The Innovation Oracle)</b></p><p>🌐 quizorahybrid.pages.dev</p></div>
-</div></div>
-
-<div class="modal" id="modal-staff"><div class="modalBox"><h3>👨‍🏫 Teacher Login</h3><input id="l_email" placeholder="Email"><input id="l_pass" type="password" placeholder="Password"><input id="l_code" placeholder="School Code e.g. QZH-XXXX"><button onclick="doLogin()" style="width:100%">Login → My School Portal</button><button class="ghost" onclick="closeModals()" style="width:100%">Close</button></div></div>
-<div class="modal" id="modal-admin"><div class="modalBox"><h3>🏫 School Admin / Principal / Dean / HOD Login</h3><input id="a2_email" placeholder="Email"><input id="a2_pass" type="password" placeholder="Password"><input id="a2_code" placeholder="School Code e.g. QZH-XXXX"><button onclick="doAdminLogin()" style="width:100%">Login → School Portal</button><button class="ghost" onclick="closeModals()" style="width:100%">Close</button></div></div>
-<div class="modal" id="modal-parent"><div class="modalBox"><h3>👨‍👩‍👧 Parent Login — One Child Only</h3><input id="p_code" placeholder="School Code"><input id="p_reg" placeholder="Child Reg No"><input id="p_pass" placeholder="Parent Passkey e.g. CHD-XXXXXX"><button onclick="doParentLogin()" style="width:100%;background:#7ee787">Login as Parent</button><button class="ghost" onclick="closeModals()" style="width:100%">Close</button></div></div>
-<div class="modal" id="modal-super"><div class="modalBox" style="border-color:#ff4d4d"><h3>🔐 Super Admin — Mr. B Only</h3><input id="s_email" placeholder="Super Admin Email"><input id="s_pass" type="password" placeholder="Super Admin Password"><button onclick="doSuperLogin()" style="width:100%;background:#ff4d4d;color:#fff">Login as Super Admin</button><button class="ghost" onclick="closeModals()" style="width:100%">Close</button></div></div>
-<div class="modal" id="modal-activate"><div class="modalBox"><h3>🏫 Activate New School with PIN</h3><input id="a_pin" placeholder="Activation PIN"><input id="a_school" placeholder="School Name"><input id="a_admin" placeholder="Admin Full Name"><input id="a_email" placeholder="Admin Email"><input id="a_phone" placeholder="Phone"><input id="a_pass" type="password" placeholder="Create Admin Password"><button onclick="doActivate()" style="width:100%">Activate School</button><button class="ghost" onclick="closeModals()" style="width:100%">Close</button><p class="small">PIN expires after 1 year. NOT transferable.</p><button onclick="openPay()" style="width:100%;background:#7ee787">💰 Pay via Opay — See Account</button></div></div>
-<div class="modal" id="modal-pay"><div class="modalBox"><h3>💰 Pay via Opay</h3><p>Pay your PIN / Subscription to:</p><div class="docBox"><b>Opay Account:</b> <span id="opayAcc">8147699555 (Ekpo Bassey)</span><br><span class="small">Send receipt on WhatsApp after payment.</span></div><button onclick="openWhats()" style="width:100%;background:#25D366;color:#fff">💬 Chat on WhatsApp — 08147699555</button><button class="ghost" onclick="closeModals()" style="width:100%">Close</button></div></div>
-
-<div class="dashTop" id="dashTop"><button class="menuBtn" onclick="toggleMenu()">☰</button><div>QUIZORA<span style="color:#f5c542">HYBRID</span> <span class="small">Dashboard</span></div><div style="margin-left:auto" class="small" id="topUser"></div><button class="ghost" onclick="goHome()">🏠 Frontpage</button><button class="ghost" onclick="logout()">Logout</button></div>
-<div class="drawer" id="drawer"><div class="backdrop" onclick="toggleMenu()"></div><div class="panel"><h3>☰ Menu</h3><div class="small" id="menuWho"></div><div id="menuItems"></div><hr style="border-color:#2a4a9a"><button class="mItem" onclick="show('docs')">📜 School Policy & Timetables</button><button class="mItem" onclick="show('announce')">📢 Announcements</button><button class="mItem" onclick="show('settings')">⚙️ Settings / School Code</button><button class="mItem" onclick="goHome()">🏠 Back to Frontpage</button><button class="mItem" style="background:#ff4d4d;color:#fff" onclick="logout()">🚪 Logout</button></div></div>
-
-<div class="wrap hidden" id="view-dash">
-<div id="superDash" class="hidden">
-  <div class="card"><h2>👑 Super Admin — Mr. B</h2><p class="small">Your business: School Admins • Settings • Finances. No school work here.</p><div class="statGrid" id="superStats"></div></div>
-  <div class="card"><h3>🔑 Generate PIN</h3><div class="row"><select id="pinYears"><option value="1">1 Year</option><option value="2">2 Years</option><option value="3">3 Years</option></select><button onclick="genPin()">Generate PIN</button></div><div id="newPinBox"></div><div id="pinList"></div></div>
-  <div class="card"><h3>💰 Finances — Record Payment</h3><div class="row"><input id="payInst" placeholder="Institution ID"><input id="payAmt" placeholder="Amount ₦"></div><div class="row"><input id="payRef" placeholder="Reference / Opay Ref"><button onclick="recordPay()">Record Payment</button></div><div id="payList"></div><button onclick="openPay()" style="background:#7ee787">💰 Show My Opay Account — 8147699555 (Ekpo Bassey)</button> <button onclick="openWhats()" style="background:#25D366;color:#fff">💬 WhatsApp — 08147699555</button></div>
-  <div class="card"><h3>🏫 All Schools</h3><div id="schoolList"></div></div>
-  <div class="card"><h3>👁️ View As Any User + Create Test Account</h3><div class="row"><input id="viewUserId" placeholder="Paste User ID from All Users below"><button onclick="viewAs()">View As This User →</button></div><div class="row"><input id="testName" placeholder="Test Account Name"><input id="testEmail" placeholder="Test Email"></div><div class="row"><select id="testRole"><option value="teacher">Test Teacher</option><option value="student">Test Student</option><option value="parent">Test Parent</option><option value="principal">Test Principal</option></select><button onclick="createTest()">Create Test Account</button></div><p class="small">View As lets you see exactly what Principal / Teacher / Parent / Student sees — without their password.</p><div id="allUsersList"></div></div>
-  <div class="card"><h3>📢 Send Global Announcement</h3><input id="annTitle" placeholder="Title"><input id="annMsg" placeholder="Message"><button onclick="sendAnn()">Send to All Schools</button></div>
-  <div class="card"><h3>⚙️ Super Admin Settings</h3><p class="small">Opay Account for payments + WhatsApp for clarification:</p><div class="row"><input id="setOpay" value="8147699555 (Ekpo Bassey)"><input id="setWa" value="08147699555"></div><button onclick="saveSettings()">Save Settings</button><p class="small" id="savedSettings">Current: Opay 8147699555 (Ekpo Bassey) | WhatsApp 08147699555</p></div>
-</div>
-<div id="schoolDash" class="hidden">
-  <div class="card"><h2 id="dashTitle">Dashboard</h2><div id="dashInfo"></div><div id="schoolCodeBox"></div></div>
-  <div id="sec-students" class="card"><h3>👩‍🎓 Students <span class="pill">A-Z</span></h3><div class="row"><input id="f_class" placeholder="Filter by Class"><button onclick="loadStudents()">Filter</button></div><div id="studentList"></div><hr><h4>➕ Add Student — Full Profile (School Admin Only)</h4><div class="row3"><input id="s_first" placeholder="First Name *"><input id="s_middle" placeholder="Middle Name"><input id="s_surname" placeholder="Surname *"></div><div class="row"><input id="s_reg" placeholder="Reg No *"><input id="s_class" placeholder="Class *"></div><div class="row3"><select id="s_gender"><option value="">Gender</option><option>Male</option><option>Female</option></select><input id="s_dob" type="date"><input id="s_birth" placeholder="Order of Birth"></div><div class="row"><input id="s_religion" placeholder="Religion"><input id="s_address" placeholder="Contact Address"></div><div class="row3"><input id="s_parent" placeholder="Parent Name"><input id="s_pphone" placeholder="Parent Phone"><input id="s_pocc" placeholder="Parent Occupation"></div><div class="row3"><input id="s_village" placeholder="Village"><input id="s_lga" placeholder="LGA"><input id="s_state" placeholder="State"></div><label class="small">Passport</label><input id="s_passport" type="file" accept="image/*"><button onclick="saveStudent()">Save Student → Parent Passkey</button><div id="newPasskey" class="hidden"><div class="pass" id="newPasskeyVal"></div><p class="small" id="newPasskeyFor"></p></div></div>
-  <div id="sec-teachers" class="card"><h3>👨‍🏫 Teachers / Lecturers (School Admin Only)</h3><div id="teacherList"></div><hr><h4>➕ Add Teacher / Lecturer</h4><div class="row"><input id="t_name" placeholder="Full Name"><input id="t_email" placeholder="Email"></div><div class="row"><input id="t_pass" placeholder="Password"><select id="t_role"><option value="teacher">Teacher</option><option value="lecturer">Lecturer (University/College)</option><option value="hod">HOD</option><option value="dean">Dean</option><option value="non_teaching">Non-Teaching</option><option value="vice_principal">Vice Principal</option><option value="principal">Principal</option></select></div><label><input type="checkbox" id="t_isClass"> Make Class Teacher</label><button onclick="addTeacher()">Add Teacher</button><hr><h4>📌 Assign Subject</h4><div class="row"><input id="as_teacher" placeholder="Teacher ID"><input id="as_subject" placeholder="Subject ID / Name"></div><div class="row"><input id="as_class" placeholder="Class"><button onclick="assignTeacher()">Assign</button></div></div>
-  <div id="sec-uni" class="card"><h3>🎓 University / College — Lecturers, HOD, Courses, Transcript</h3><div id="uniCourses"></div><hr><h4>➕ Add Course</h4><div class="row"><input id="c_code" placeholder="Course Code e.g. CSC 101"><input id="c_title" placeholder="Course Title"></div><div class="row"><input id="c_credit" placeholder="Credit Units"><input id="c_dept" placeholder="Department"></div><button onclick="addCourse()">Add Course</button><div id="uniStudents"></div><div id="uniResults"></div></div>
-  <div id="sec-docs" class="card"><h3>📜 School Policy, Code of Conduct, Timetables</h3><div class="row"><select id="d_kind"><option value="school_policy">School Policy</option><option value="code_of_conduct">Code of Conduct</option><option value="class_timetable">Class Timetable</option><option value="exam_timetable">Exam Timetable</option></select><input id="d_title" placeholder="Title"></div><div class="row"><input id="d_class" placeholder="Class (blank = All)"><input id="d_file" type="file" accept="image/*,.pdf"></div><button onclick="uploadDoc()">Upload</button><div id="docList"></div></div>
-  <div id="sec-announce" class="card"><h3>📢 Announcements</h3><div id="annList"></div></div>
-  <div id="sec-settings" class="card"><h3>⚙️ Settings</h3><div id="settingsBox"></div><button onclick="regenCode()">Regenerate School Code</button></div>
-</div>
-</div>
-<script>
-const API="https://quizorahybrid-api.ekpobassey01.workers.dev";
-let token=localStorage.getItem("qzh_token")||"", me=null;
-let SETTINGS={opay:localStorage.getItem("qzh_opay")||"8147699555 (Ekpo Bassey)",wa:localStorage.getItem("qzh_wa")||"08147699555"};
-document.getElementById("opayAcc").textContent=SETTINGS.opay;
-function openModal(w){closeModals();document.getElementById("modal-"+w).classList.add("open")}
-function closeModals(){document.querySelectorAll(".modal").forEach(m=>m.classList.remove("open"))}
-function openPay(){closeModals();document.getElementById("opayAcc").textContent=SETTINGS.opay;document.getElementById("modal-pay").classList.add("open")}
-function openWhats(){window.open("https://wa.me/2348147699555","_blank")}
-function toggleMenu(){document.getElementById("drawer").classList.toggle("open")}
-function show(sec){toggleMenu();["sec-students","sec-teachers","sec-uni","sec-docs","sec-announce","sec-settings"].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add("hidden")});if(sec==="docs")document.getElementById("sec-docs").classList.remove("hidden");if(sec==="announce")document.getElementById("sec-announce").classList.remove("hidden");if(sec==="settings")document.getElementById("sec-settings").classList.remove("hidden");if(sec==="students")document.getElementById("sec-students").classList.remove("hidden");if(sec==="teachers")document.getElementById("sec-teachers").classList.remove("hidden");if(sec==="uni")document.getElementById("sec-uni").classList.remove("hidden");if(sec==="dashboard"){["sec-students","sec-teachers","sec-uni","sec-docs","sec-announce"].forEach(id=>document.getElementById(id).classList.remove("hidden"))}window.scrollTo({top:0,behavior:"smooth"})}
-function goHome(){document.getElementById("view-dash").classList.add("hidden");document.getElementById("dashTop").classList.remove("show");document.getElementById("frontpage").classList.remove("hidden");window.scrollTo({top:0})}
-function buildMenu(){const m=document.getElementById("menuItems");if(!me)return;let items=[];if(me.role==="super_admin")items=[["dashboard","👑 Super Admin Home"]];else if(me.role==="parent")items=[["dashboard","👶 My Child"],["docs","📜 Policy & Timetables"],["announce","📢 Announcements"]];else if(me.role==="non_teaching")items=[["announce","📢 Announcements"],["docs","📜 Policy & Timetables"]];else if(me.role==="teacher"||me.role==="lecturer")items=[["dashboard","🏠 My Dashboard"],["students","👩‍🎓 My Students"],["uni","🎓 University"],["docs","📜 Policy & Timetables"],["announce","📢 Announcements"]];else items=[["dashboard","🏠 Dashboard"],["students","👩‍🎓 Students"],["teachers","👨‍🏫 Teachers / Lecturers"],["uni","🎓 University / College"],["docs","📜 Policy & Timetables"],["announce","📢 Announcements"],["settings","⚙️ Settings"]];m.innerHTML=items.map(([k,l])=>`<button class="mItem" onclick="show('${k}')">${l}</button>`).join("");document.getElementById("menuWho").innerHTML=`<b>${me.fullName||me.email}</b><br>${me.role}`;document.getElementById("topUser").textContent=me.fullName+" ("+me.role+")"}
-async function api(p,method="GET",body=null){const r=await fetch(API+p,{method,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:body?JSON.stringify(body):null});return r.json()}
-async function doLogin(){const d=await api("/auth/login","POST",{email:l_email.value,password:l_pass.value,schoolPin:l_code.value});if(d.error)return alert(d.error);token=d.token;localStorage.setItem("qzh_token",token);me=d.user;closeModals();enterDash()}
-async function doAdminLogin(){const d=await api("/auth/login","POST",{email:a2_email.value,password:a2_pass.value,schoolPin:a2_code.value});if(d.error)return alert(d.error);token=d.token;localStorage.setItem("qzh_token",token);me=d.user;closeModals();enterDash()}
-async function doSuperLogin(){const d=await api("/auth/login","POST",{email:s_email.value,password:s_pass.value});if(d.error)return alert(d.error);if(d.user.role!=="super_admin")return alert("Not Super Admin. Use Staff Login.");token=d.token;localStorage.setItem("qzh_token",token);me=d.user;closeModals();enterDash()}
-async function doParentLogin(){const d=await api("/auth/parent-login","POST",{schoolCode:p_code.value,regNo:p_reg.value,parentPasskey:p_pass.value});if(d.error)return alert(d.error);token=d.token;localStorage.setItem("qzh_token",token);me=d.user;closeModals();enterDash();alert("Welcome Parent. You can only see "+(d.child?.fullName||"your child"))}
-async function doActivate(){const d=await api("/activate","POST",{pin:a_pin.value,institutionName:a_school.value,adminName:a_admin.value,email:a_email.value,phone:a_phone.value,password:a_pass.value});if(d.error)return alert(d.error);alert("School Activated! School Code: "+d.schoolCode);closeModals()}
-async function enterDash(){document.getElementById("frontpage").classList.add("hidden");document.getElementById("view-dash").classList.remove("hidden");document.getElementById("dashTop").classList.add("show");buildMenu();if(me.role==="super_admin"){document.getElementById("superDash").classList.remove("hidden");document.getElementById("schoolDash").classList.add("hidden");loadSuper();return}document.getElementById("superDash").classList.add("hidden");document.getElementById("schoolDash").classList.remove("hidden");show("dashboard");document.getElementById("dashTitle").textContent="Welcome, "+me.fullName;const inst=await api("/institution/me");document.getElementById("dashInfo").innerHTML=`Role: <b>${me.role}</b> • School Code: <b>${inst.schoolCode||""}</b>`;document.getElementById("schoolCodeBox").innerHTML=inst.schoolCode?`<div class="docBox">🏫 <b>Your School Code:</b> <span class="pass">${inst.schoolCode}</span></div>`:"";document.getElementById("settingsBox").innerHTML=`School Code: <b>${inst.schoolCode||""}</b><br>Expiry: ${inst.institution?.subscription_expiry||""}`;loadStudents();loadTeachers();loadDocs();loadAnn();loadUni()}
-async function loadSuper(){const d=await api("/admin/overview");if(d.error)return alert(d.error);document.getElementById("superStats").innerHTML=`<div class="stat">Schools<b>${d.stats.institutions}</b></div><div class="stat">Students<b>${d.stats.students}</b></div><div class="stat">Teachers<b>${d.stats.teachers}</b></div><div class="stat">Revenue ₦<b>${d.stats.revenue}</b></div>`;document.getElementById("schoolList").innerHTML=d.institutions.map(i=>`<div class="docBox"><b>${i.name}</b> — ${i.school_code||""} — ${i.status} — Exp: ${(i.subscription_expiry||"").slice(0,10)} <br><button onclick="viewSchool('${i.id}')">View</button> <button onclick="extendSchool('${i.id}')">Extend +1yr</button> <button style="background:#ff4d4d;color:#fff" onclick="suspendSchool('${i.id}')">Suspend</button></div>`).join("");document.getElementById("pinList").innerHTML=`<b>Recent PINs:</b><br>`+d.pins.slice(0,10).map(p=>`${p.status} — ${p.institution_name||"Unused"} — Exp ${(p.activation_deadline||"").slice(0,10)}`).join("<br>");document.getElementById("payList").innerHTML=`<b>Recent Payments:</b><br>`+d.payments.slice(0,10).map(p=>`₦${p.amount} — ${p.institution_name} — ${p.reference||""}`).join("<br>");document.getElementById("allUsersList").innerHTML=`<b>All Users (for View As):</b><br><table><tr><th>Name</th><th>Role</th><th>School</th><th>ID</th></tr>${d.users.slice(0,100).map(u=>`<tr><td>${u.full_name}</td><td>${u.role}</td><td>${u.institution_name||""}</td><td class="small">${u.id}</td></tr>`).join("")}</table>`}
-async function genPin(){const d=await api("/admin/pins","POST",{planYears:Number(document.getElementById("pinYears").value)});if(d.error)return alert(d.error);document.getElementById("newPinBox").innerHTML=`<div class="docBox">✅ New PIN: <span class="pass">${d.pin}</span><br><span class="small">Expires: ${d.activationDeadline.slice(0,10)} — One PIN = One School</span></div>`}
-async function recordPay(){const d=await api("/admin/payments","POST",{institutionId:payInst.value,amount:Number(payAmt.value),reference:payRef.value});if(d.error)return alert(d.error);alert("Payment recorded");loadSuper()}
-async function viewAs(){const d=await api("/admin/switch/"+document.getElementById("viewUserId").value,"POST",{});if(d.error)return alert(d.error);token=d.token;localStorage.setItem("qzh_token",token);me=d.user;alert("Now viewing as "+me.fullName+" ("+me.role+")");enterDash()}
-async function createTest(){const d=await api("/admin/institutions","POST",{institutionName:"Test School - "+testName.value,adminName:testName.value,email:testEmail.value,phone:"",password:"test1234",type:"school"});if(d.error)return alert(d.error);alert("Test School Created. School Code: "+d.schoolCode);loadSuper()}
-async function viewSchool(id){const d=await api("/admin/institutions/"+id);if(d.error)return alert(d.error);alert(d.institution.name+" — Users: "+d.users.length+" — Payments: "+d.payments.length)}
-async function extendSchool(id){const d=await api("/admin/institutions/"+id,"PATCH",{extendYears:1});if(d.error)return alert(d.error);alert("Extended to "+d.subscriptionExpiry);loadSuper()}
-async function suspendSchool(id){if(!confirm("Suspend this school?"))return;const d=await api("/admin/institutions/"+id,"PATCH",{status:"suspended"});if(d.error)return alert(d.error);loadSuper()}
-async function sendAnn(){const d=await api("/admin/announcements","POST",{title:annTitle.value,message:annMsg.value});if(d.error)return alert(d.error);alert("Announcement sent to all schools")}
-function saveSettings(){SETTINGS.opay=document.getElementById("setOpay").value;SETTINGS.wa=document.getElementById("setWa").value;localStorage.setItem("qzh_opay",SETTINGS.opay);localStorage.setItem("qzh_wa",SETTINGS.wa);document.getElementById("savedSettings").textContent="Saved! Opay: "+SETTINGS.opay+" | WhatsApp: "+SETTINGS.wa;document.getElementById("opayAcc").textContent=SETTINGS.opay}
-function logout(){localStorage.removeItem("qzh_token");location.reload()}
-async function loadStudents(){const d=await api("/school/students?class="+encodeURIComponent(document.getElementById("f_class").value));if(d.error)return document.getElementById("studentList").innerHTML=d.error;document.getElementById("studentList").innerHTML=`<table><tr><th>Name</th><th>Reg</th><th>Class</th><th>Parent Passkey</th></tr>${d.students.map(s=>`<tr><td>${s.passport_url?`<img class="passport" src="${s.passport_url}"> `:""}${s.first_name||""} ${s.middle_name||""} ${s.surname||""}</td><td>${s.reg_no}</td><td>${s.class_name}</td><td>${s.parent_passkey?`<b>${s.parent_passkey}</b> <button onclick="regenPass('${s.id}')">Regen</button>`:"—"}</td></tr>`).join("")}</table>`}
-async function loadTeachers(){const d=await api("/users");if(d.error)return document.getElementById("teacherList").innerHTML=d.error;const ts=d.users.filter(u=>["teacher","lecturer","hod","dean","vice_principal","principal","non_teaching"].includes(u.role));document.getElementById("teacherList").innerHTML=`<table><tr><th>Name</th><th>Role</th><th>ID</th><th>Action</th></tr>${ts.map(t=>`<tr><td>${t.full_name}</td><td>${t.role}</td><td class="small">${t.id}</td><td><button style="background:#ff4d4d;color:#fff" onclick="deleteTeacher('${t.id}','${t.full_name}')">Delete</button></td></tr>`).join("")}</table>`}
-async function saveStudent(){const full=[s_first.value,s_middle.value,s_surname.value].filter(Boolean).join(" ");let passport="";if(s_passport.files[0])passport=await fileToData(s_passport.files[0]);const d=await api("/school/students","POST",{students:[{fullName:full,regNo:s_reg.value,className:s_class.value,gender:s_gender.value,dateOfBirth:s_dob.value,birthOrder:s_birth.value,religion:s_religion.value,contactAddress:s_address.value,parentName:s_parent.value,parentPhone:s_pphone.value,parentOccupation:s_pocc.value,village:s_village.value,lgaOrigin:s_lga.value,stateOrigin:s_state.value,passportUrl:passport}]});if(d.error)return alert(d.error);const c=d.created?.[0];if(c){document.getElementById("newPasskey").classList.remove("hidden");document.getElementById("newPasskeyVal").textContent=c.parentPasskey;document.getElementById("newPasskeyFor").textContent="For: "+c.fullName}loadStudents()}
-async function regenPass(sid){const d=await api("/school/students/"+sid+"/parent-passkey","POST",{});if(d.error)return alert(d.error);alert("New Passkey: "+d.parentPasskey);loadStudents()}
-async function addTeacher(){const d=await api("/users","POST",{fullName:t_name.value,email:t_email.value,password:t_pass.value,role:t_role.value});if(d.error)return alert(d.error);alert("Teacher added: "+d.id);loadTeachers()}
-async function deleteTeacher(id,name){if(!confirm("Delete "+name+"?"))return;const d=await api("/users/"+id,"DELETE");if(d.error)return alert(d.error);alert("Deleted");loadTeachers()}
-async function assignTeacher(){const d=await api("/teacher-assignments","POST",{teacherId:as_teacher.value,subjectId:as_subject.value,className:as_class.value,isClassTeacher:document.getElementById("t_isClass").checked});if(d.error)return alert(d.error);alert("Assigned!")}
-async function uploadDoc(){let data="";if(d_file.files[0])data=await fileToData(d_file.files[0]);const d=await api("/school/documents","POST",{kind:d_kind.value,title:d_title.value,className:d_class.value,dataUrl:data});if(d.error)return alert(d.error);alert("Uploaded");loadDocs()}
-async function loadDocs(){const d=await api("/school/documents");if(d.error)return;document.getElementById("docList").innerHTML=d.documents.map(x=>`<div class="docBox"><b>${x.kind}</b> — ${x.title} <a href="${x.data_url}" target="_blank">Open</a></div>`).join("")||"No docs"}
-async function loadAnn(){const d=await api("/announcements");document.getElementById("annList").innerHTML=(d.announcements||[]).map(a=>`<div class="docBox"><b>${a.title}</b><br>${a.message}</div>`).join("")||"No announcements"}
-async function regenCode(){if(!confirm("Regenerate? Old code stops working"))return;const d=await api("/institution/regenerate-code","POST",{});if(d.error)return alert(d.error);alert("New Code: "+d.schoolCode);enterDash()}
-async function loadUni(){const c=await api("/uni/courses");document.getElementById("uniCourses").innerHTML=(c.courses||[]).map(x=>`<div class="docBox"><b>${x.code}</b> — ${x.title} — ${x.approval_status} <button onclick="submitCourse('${x.id}')">Submit to HOD</button> <button onclick="approveCourse('${x.id}')">Approve</button></div>`).join("")||"No courses yet";const s=await api("/uni/students");document.getElementById("uniStudents").innerHTML=`<b>University Students: ${(s.students||[]).length}</b>`;const r=await api("/uni/results");document.getElementById("uniResults").innerHTML=`<b>Results: ${(r.students||[]).length} students — GPA / CGPA / Transcript ready</b>`}
-async function addCourse(){const d=await api("/uni/courses","POST",{code:c_code.value,title:c_title.value,creditUnits:Number(c_credit.value),department:c_dept.value});if(d.error)return alert(d.error);alert("Course added");loadUni()}
-async function submitCourse(id){const d=await api("/uni/courses/"+id+"/submit","POST",{});if(d.error)return alert(d.error);alert("Submitted to HOD");loadUni()}
-async function approveCourse(id){const d=await api("/uni/courses/"+id+"/approve","POST",{});if(d.error)return alert(d.error);alert("Approved");loadUni()}
-function fileToData(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
-(async()=>{if(token){const m=await api("/auth/me");if(m.ok){me=m.user;enterDash()}}})();
+<header><h1>🏆 QuizoraHybrid</h1><p>Inter-School Challenge — Port Harcourt</p><p><span class="pill">N2,000 per student</span><span class="pill">1 Payment = 1 PIN = 1 Student</span></p></header>
+<div class="wrap">
+<div class="card" id="step1"><h2>Step 1 — Enter Your PIN</h2><p style="font-size:13px;opacity:.8">Pay N2,000 to OPay, Admin sends you a PIN like QH-847291. Enter it to unlock form.</p>
+<input id="vphone" placeholder="Your Phone / WhatsApp"><input id="vpin" placeholder="PIN e.g. QH-847291">
+<button onclick="verify()">Verify PIN & Unlock Form →</button><div id="vmsg" class="msg"></div></div>
+<div class="card" id="step2" style="display:none"><h2>Step 2 — Registration Form</h2>
+<input id="school" placeholder="School Name"><input id="sname" placeholder="Student Full Name">
+<select id="cat"><option value="JSS">JSS Category</option><option value="SSS">SSS Category</option><option value="University">University Category</option></select>
+<input id="phone" placeholder="Phone (same as above)" readonly><input id="pass" type="password" placeholder="Create Password for login">
+<input id="tx" placeholder="OPay Transaction ID / Reference">
+<button class="green" onclick="submitForm()">Submit Form → Get Form Number</button><div id="smsg" class="msg"></div></div>
+<div class="card"><h2>🔐 Student Login — Check My Form</h2><input id="lphone" placeholder="Phone"><input id="lpass" type="password" placeholder="Password"><button onclick="slogin()">Check My Form</button><div id="lmsg" class="msg"></div></div>
+<div class="card" style="text-align:center"><a href="super-admin.html" style="color:#c4b5fd">Admin Login →</a></div>
+</div><script>
+let myPin='';
+async function verify(){
+  const pin=vpin.value.trim().toUpperCase(); const phone=vphone.value.trim();
+  if(!pin||!phone){alert('Enter phone and PIN');return}
+  const r=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'verify',pin})});
+  const d=await r.json(); const m=document.getElementById('vmsg'); m.style.display='block';
+  if(!d.ok){m.textContent='❌ '+d.error; m.style.background='#7f1d1d'; return}
+  myPin=pin; document.getElementById('phone').value=phone; document.getElementById('step2').style.display='block'; m.textContent='✅ PIN Valid! Fill form below.'; m.style.background='#14532d'; window.scrollTo(0,400);
+}
+async function submitForm(){
+  const b={action:'submit',pin:myPin,school:school.value.trim(),student_name:sname.value.trim(),category:cat.value,phone:phone.value.trim(),password:pass.value,tx_id:tx.value.trim()};
+  if(!b.school||!b.student_name||!b.password||!b.tx_id){alert('Fill all');return}
+  const r=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+  const d=await r.json(); const m=document.getElementById('smsg'); m.style.display='block';
+  if(!d.ok){m.textContent='❌ '+d.error; m.style.background='#7f1d1d'; return}
+  m.textContent='✅ SUCCESS! Your Form Number is '+d.form_number+' — Screenshot this! Your PIN is now used.'; m.style.background='#14532d';
+}
+async function slogin(){
+  const r=await fetch('/api/student',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:lphone.value.trim(),password:lpass.value})});
+  const d=await r.json(); const m=document.getElementById('lmsg'); m.style.display='block';
+  if(!d.ok){m.textContent='❌ '+d.error; m.style.background='#7f1d1d'; return}
+  m.textContent=`Hello ${d.student.student_name} | School: ${d.student.school} | Form No: ${d.student.form_number||'—'} | PIN: ${d.student.pin} | Status: ${d.student.status}`;
+}
 </script></body></html>
