@@ -1,48 +1,1696 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QuizoraHybrid — Inter-School Challenge</title>
-<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#0f172a;color:#fff}
-header{padding:28px 16px;text-align:center;background:linear-gradient(135deg,#7c3aed,#db2777)}
-.wrap{max-width:900px;margin:auto;padding:16px}.card{background:#1e293b;border-radius:16px;padding:18px;margin:14px 0}
-input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;margin:6px 0}
-button{width:100%;padding:13px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-weight:800;cursor:pointer;margin-top:8px}
-button.green{background:#16a34a}.msg{padding:10px;border-radius:10px;background:#14532d;margin-top:10px;display:none}
-.pill{display:inline-block;background:#334155;padding:6px 12px;border-radius:20px;font-size:12px;margin:2px}
-</style></head><body>
-<header><h1>🏆 QuizoraHybrid</h1><p>Inter-School Challenge — Port Harcourt</p><p><span class="pill">N2,000 per student</span><span class="pill">1 Payment = 1 PIN = 1 Student</span></p></header>
-<div class="wrap">
-<div class="card" id="step1"><h2>Step 1 — Enter Your PIN</h2><p style="font-size:13px;opacity:.8">Pay N2,000 to OPay, Admin sends you a PIN like QH-847291. Enter it to unlock form.</p>
-<input id="vphone" placeholder="Your Phone / WhatsApp"><input id="vpin" placeholder="PIN e.g. QH-847291">
-<button onclick="verify()">Verify PIN & Unlock Form →</button><div id="vmsg" class="msg"></div></div>
-<div class="card" id="step2" style="display:none"><h2>Step 2 — Registration Form</h2>
-<input id="school" placeholder="School Name"><input id="sname" placeholder="Student Full Name">
-<select id="cat"><option value="JSS">JSS Category</option><option value="SSS">SSS Category</option><option value="University">University Category</option></select>
-<input id="phone" placeholder="Phone (same as above)" readonly><input id="pass" type="password" placeholder="Create Password for login">
-<input id="tx" placeholder="OPay Transaction ID / Reference">
-<button class="green" onclick="submitForm()">Submit Form → Get Form Number</button><div id="smsg" class="msg"></div></div>
-<div class="card"><h2>🔐 Student Login — Check My Form</h2><input id="lphone" placeholder="Phone"><input id="lpass" type="password" placeholder="Password"><button onclick="slogin()">Check My Form</button><div id="lmsg" class="msg"></div></div>
-<div class="card" style="text-align:center"><a href="super-admin.html" style="color:#c4b5fd">Admin Login →</a></div>
-</div><script>
-let myPin='';
-async function verify(){
-  const pin=vpin.value.trim().toUpperCase(); const phone=vphone.value.trim();
-  if(!pin||!phone){alert('Enter phone and PIN');return}
-  const r=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'verify',pin})});
-  const d=await r.json(); const m=document.getElementById('vmsg'); m.style.display='block';
-  if(!d.ok){m.textContent='❌ '+d.error; m.style.background='#7f1d1d'; return}
-  myPin=pin; document.getElementById('phone').value=phone; document.getElementById('step2').style.display='block'; m.textContent='✅ PIN Valid! Fill form below.'; m.style.background='#14532d'; window.scrollTo(0,400);
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>QuizoraHybrid | Inter-School Challenge 2027</title>
+
+<style>
+:root {
+  --navy: #0b1932;
+  --navy-light: #142846;
+  --gold: #c5a35a;
+  --gold-light: #f4e8ca;
+  --white: #ffffff;
+  --paper: #f5f7fa;
+  --ink: #17243a;
+  --muted: #64748b;
+  --line: #dce3ec;
+  --green: #18794e;
+  --red: #b42318;
+  --radius: 14px;
+  --shadow: 0 8px 28px rgba(11,25,50,.08);
 }
-async function submitForm(){
-  const b={action:'submit',pin:myPin,school:school.value.trim(),student_name:sname.value.trim(),category:cat.value,phone:phone.value.trim(),password:pass.value,tx_id:tx.value.trim()};
-  if(!b.school||!b.student_name||!b.password||!b.tx_id){alert('Fill all');return}
-  const r=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
-  const d=await r.json(); const m=document.getElementById('smsg'); m.style.display='block';
-  if(!d.ok){m.textContent='❌ '+d.error; m.style.background='#7f1d1d'; return}
-  m.textContent='✅ SUCCESS! Your Form Number is '+d.form_number+' — Screenshot this! Your PIN is now used.'; m.style.background='#14532d';
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
-async function slogin(){
-  const r=await fetch('/api/student',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:lphone.value.trim(),password:lpass.value})});
-  const d=await r.json(); const m=document.getElementById('lmsg'); m.style.display='block';
-  if(!d.ok){m.textContent='❌ '+d.error; m.style.background='#7f1d1d'; return}
-  m.textContent=`Hello ${d.student.student_name} | School: ${d.student.school} | Form No: ${d.student.form_number||'—'} | PIN: ${d.student.pin} | Status: ${d.student.status}`;
+
+html {
+  scroll-behavior: smooth;
 }
-</script></body></html>
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+button, input, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.container {
+  width: min(1120px, 100% - 36px);
+  margin: auto;
+}
+
+/* =========================
+   NAVIGATION
+========================= */
+
+.header {
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+}
+
+.nav {
+  min-height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  background: var(--navy);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  color: var(--gold);
+  font: bold 34px Georgia, serif;
+  flex-shrink: 0;
+}
+
+.brand-name {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -.7px;
+  color: var(--navy);
+  line-height: 1.2;
+}
+
+.brand-sub {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+}
+
+.nav-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.nav-btn {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--navy);
+  padding: 9px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* =========================
+   HERO SECTION
+========================= */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse at 95% 15%,
+      rgba(197,163,90,.12),
+      transparent 42%
+    ),
+    linear-gradient(125deg, #09162c, #142846);
+  color: var(--white);
+  border-bottom: 4px solid var(--gold);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 380px;
+  height: 380px;
+  right: -190px;
+  top: -130px;
+  border: 1px solid rgba(197,163,90,.17);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 35px rgba(197,163,90,.035),
+    0 0 0 70px rgba(197,163,90,.025);
+  pointer-events: none;
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  padding: 64px 0 58px;
+  max-width: 850px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 12px;
+  border: 1px solid rgba(197,163,90,.45);
+  border-radius: 6px;
+  color: #ead49e;
+  background: rgba(197,163,90,.08);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+  text-transform: uppercase;
+}
+
+.eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.hero h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(38px, 6.5vw, 72px);
+  font-weight: 700;
+  letter-spacing: -1.8px;
+  line-height: 1.08;
+  margin: 19px 0 14px;
+}
+
+.hero h1 span {
+  color: #dfc17b;
+}
+
+.hero-description {
+  max-width: 590px;
+  color: #d4deed;
+  font-size: clamp(15px, 2vw, 18px);
+  line-height: 1.7;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-top: 21px;
+  font-size: 13px;
+  color: #e2e8f0;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.meta-mark {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+/* =========================
+   BUTTONS
+========================= */
+
+.btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  border-radius: 9px;
+  padding: 13px 22px;
+  font-weight: 700;
+  font-size: 14px;
+  transition:
+    background .18s ease,
+    transform .18s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: var(--navy);
+}
+
+.btn-gold:hover {
+  background: #d7b86e;
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--white);
+  border: 1px solid rgba(255,255,255,.4);
+}
+
+.btn-navy {
+  background: var(--navy);
+  color: var(--white);
+}
+
+.btn-light {
+  background: var(--paper);
+  color: var(--navy);
+  border: 1px solid var(--line);
+}
+
+.full {
+  width: 100%;
+}
+
+/* =========================
+   MAIN CONTENT
+========================= */
+
+.main {
+  padding: 38px 0;
+}
+
+.section {
+  margin-bottom: 34px;
+}
+
+.section-label {
+  color: #927130;
+  text-transform: uppercase;
+  letter-spacing: 1.8px;
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 5px;
+}
+
+.section-title {
+  color: var(--navy);
+  font-size: clamp(24px, 4vw, 32px);
+  line-height: 1.25;
+  letter-spacing: -.8px;
+  margin-bottom: 6px;
+}
+
+.section-desc {
+  font-size: 15px;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+/* =========================
+   COMPETITION CATEGORIES
+========================= */
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.category {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 23px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.category::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--gold);
+}
+
+.category-number {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: var(--gold-light);
+  color: var(--navy);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+
+.category h3 {
+  color: var(--navy);
+  font-size: 19px;
+  line-height: 1.3;
+  margin-bottom: 5px;
+}
+
+.category p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* =========================
+   PORTAL ACCESS
+========================= */
+
+.portal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.portal-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px;
+}
+
+.portal-card h3 {
+  color: var(--navy);
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.portal-card p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+
+/* =========================
+   SPONSORS
+========================= */
+
+.sponsors {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+.sponsor-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.slot {
+  min-height: 66px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #718096;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 8px;
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+.footer {
+  background: var(--navy);
+  color: #cbd5e1;
+  padding: 25px 0;
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.footer strong {
+  color: var(--gold);
+}
+
+.footer small {
+  display: block;
+  color: #a9b8cc;
+}
+
+/* =========================
+   MODAL WINDOWS
+========================= */
+
+.popup {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(4,12,26,.76);
+  padding: 18px;
+  overflow-y: auto;
+}
+
+.box {
+  background: var(--white);
+  color: var(--ink);
+  max-width: 500px;
+  margin: 22px auto;
+  border-radius: 18px;
+  padding: 26px;
+  box-shadow: 0 24px 70px rgba(0,0,0,.25);
+  text-align: left;
+}
+
+.modal-heading {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 15px;
+  margin-bottom: 18px;
+}
+
+.box h3 {
+  font-size: 24px;
+  color: var(--navy);
+  letter-spacing: -.5px;
+  line-height: 1.3;
+}
+
+.box p {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.box label {
+  display: block;
+  margin-top: 13px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.box input,
+.box select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  margin-top: 5px;
+  font-size: 15px;
+}
+
+.submit {
+  display: block;
+  width: 100%;
+  background: var(--navy);
+  color: var(--white);
+  border: none;
+  border-radius: 9px;
+  padding: 13px;
+  margin-top: 18px;
+  font-weight: 700;
+}
+
+.close {
+  display: block;
+  width: 100%;
+  background: var(--paper);
+  color: var(--navy);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 11px;
+  margin-top: 9px;
+  font-weight: 600;
+}
+
+/* =========================
+   PAYMENT DETAILS
+========================= */
+
+.pay {
+  background: #faf6eb;
+  border: 1px solid #e5d4aa;
+  border-left: 4px solid var(--gold);
+  border-radius: 9px;
+  padding: 15px;
+  margin-top: 16px;
+  color: var(--navy);
+}
+
+.pay-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: #806020;
+}
+
+.pay b {
+  display: block;
+  font-size: 23px;
+  letter-spacing: 1px;
+}
+
+.pay small {
+  display: block;
+  font-size: 13px;
+  color: #665b42;
+}
+
+/* =========================
+   DASHBOARD
+========================= */
+
+.card {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 15px;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.card b {
+  font-size: 16px;
+  color: var(--navy);
+}
+
+.card small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 7px;
+}
+
+.pending {
+  background: #fef0c7;
+  color: #854d0e;
+}
+
+.approved {
+  background: #dcfae6;
+  color: #166534;
+}
+
+.rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.mini {
+  padding: 8px 13px;
+  border: none;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-right: 6px;
+  margin-top: 9px;
+}
+
+.approve {
+  background: var(--green);
+  color: white;
+}
+
+.reject {
+  background: var(--red);
+  color: white;
+}
+
+.stat {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.stat div {
+  background: var(--navy);
+  color: white;
+  border-radius: 9px;
+  padding: 12px 5px;
+  text-align: center;
+}
+
+.stat b {
+  display: block;
+  font-size: 24px;
+  color: var(--gold);
+}
+
+.stat small {
+  font-size: 11px;
+  color: #e2e8f0;
+}
+
+.logout {
+  background: var(--red);
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 7px;
+  font-weight: 700;
+  font-size: 12px;
+  float: right;
+}
+
+.empty {
+  padding: 20px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--paper);
+  border-radius: 9px;
+}
+
+/* =========================
+   MOBILE RESPONSIVENESS
+========================= */
+
+@media (max-width: 700px) {
+  .nav {
+    min-height: 68px;
+    flex-wrap: wrap;
+    padding: 12px 0;
+  }
+
+  .brand-name {
+    font-size: 19px;
+  }
+
+  .nav-actions {
+    width: 100%;
+  }
+
+  .nav-btn {
+    flex: 1;
+  }
+
+  .hero-inner {
+    padding: 36px 0;
+  }
+
+  .hero h1 {
+    letter-spacing: -1px;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .categories {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .category {
+    padding: 18px;
+  }
+
+  .category-number {
+    margin-bottom: 9px;
+  }
+
+  .portal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sponsor-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .main {
+    padding: 26px 0;
+  }
+
+  .box {
+    padding: 19px;
+    margin: 8px auto;
+  }
+
+  .popup {
+    padding: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .btn {
+    transition: none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<header class="header">
+  <div class="container nav">
+
+    <div class="brand">
+      <div class="logo">Q</div>
+      <div>
+        <div class="brand-name">QuizoraHybrid</div>
+        <div class="brand-sub">Academic Challenge</div>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <button class="nav-btn" onclick="openPop('admin')">
+        Admin Login
+      </button>
+      <button class="nav-btn" onclick="openPop('school')">
+        School / Student
+      </button>
+    </div>
+
+  </div>
+</header>
+
+<!-- CHAMPIONSHIP HERO -->
+
+<section class="hero">
+  <div class="container hero-inner">
+
+    <div class="eyebrow">
+      <span class="eyebrow-dot"></span>
+      Akwa Ibom State · 2027
+    </div>
+
+    <h1>
+      Inter-School<br>
+      <span>Challenge 2027</span>
+    </h1>
+
+    <p class="hero-description">
+      An academic competition celebrating knowledge,
+      excellence and intellectual achievement among
+      primary and secondary school students.
+    </p>
+
+    <div class="hero-meta">
+      <div class="meta-item">
+        <span class="meta-mark">◆</span>
+        Akwa Ibom State
+      </div>
+
+      <div class="meta-item">
+        <span class="meta-mark">◆</span>
+        3 Competition Categories
+      </div>
+
+      <div class="meta-item">
+        <span class="meta-mark">◆</span>
+        ₦2,000 Registration
+      </div>
+    </div>
+
+    <div class="hero-actions">
+
+      <button class="btn btn-gold"
+        onclick="openPop('reg')">
+        Register for Championship →
+      </button>
+
+      <button class="btn btn-outline"
+        onclick="openPop('live')">
+        View Live Updates
+      </button>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- MAIN CONTENT -->
+
+<main class="container main">
+
+  <!-- COMPETITION CATEGORIES -->
+
+  <section class="section">
+
+    <div class="section-label">
+      Competition Structure
+    </div>
+
+    <h2 class="section-title">
+      Competition Categories
+    </h2>
+
+    <p class="section-desc">
+      Select the appropriate category during registration.
+    </p>
+
+    <div class="categories">
+
+      <article class="category">
+        <div class="category-number">01</div>
+        <h3>Primary</h3>
+        <p>Primary 1 – 6</p>
+      </article>
+
+      <article class="category">
+        <div class="category-number">02</div>
+        <h3>Junior Secondary</h3>
+        <p>JSS 1 – 3</p>
+      </article>
+
+      <article class="category">
+        <div class="category-number">03</div>
+        <h3>Senior Secondary</h3>
+        <p>SS 1 – 3</p>
+      </article>
+
+    </div>
+
+  </section>
+
+  <!-- PORTAL ACCESS -->
+
+  <section class="section">
+
+    <div class="section-label">
+      Competition Portal
+    </div>
+
+    <h2 class="section-title">
+      Portal Access
+    </h2>
+
+    <p class="section-desc">
+      Access your registration or manage the championship.
+    </p>
+
+    <div class="portal-grid">
+
+      <article class="portal-card">
+
+        <h3>School / Student Portal</h3>
+
+        <p>
+          Sign in to check your registration and
+          payment approval status.
+        </p>
+
+        <button class="btn btn-navy full"
+          onclick="openPop('school')">
+          Student Login
+        </button>
+
+      </article>
+
+      <article class="portal-card">
+
+        <h3>Administration</h3>
+
+        <p>
+          Manage registrations, verify payments
+          and review participant records.
+        </p>
+
+        <button class="btn btn-light full"
+          onclick="openPop('admin')">
+          Super Admin Login
+        </button>
+
+      </article>
+
+    </div>
+
+  </section>
+
+  <!-- SPONSORS -->
+
+  <section class="section sponsors">
+
+    <div class="section-label">
+      Partnership
+    </div>
+
+    <h2 class="section-title">
+      Sponsors & Partners
+    </h2>
+
+    <p class="section-desc">
+      Reserved spaces for championship sponsors
+      and institutional partners.
+    </p>
+
+    <div class="sponsor-grid">
+
+      <div class="slot">Sponsor 01</div>
+      <div class="slot">Sponsor 02</div>
+      <div class="slot">Sponsor 03</div>
+      <div class="slot">Sponsor 04</div>
+      <div class="slot">Sponsor 05</div>
+      <div class="slot">Sponsor 06</div>
+      <div class="slot">Sponsor 07</div>
+      <div class="slot">Sponsor 08</div>
+      <div class="slot">Sponsor 09</div>
+      <div class="slot">Sponsor 10</div>
+
+    </div>
+
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer class="footer">
+  <div class="container footer-inner">
+
+    <div>
+      <strong>QuizoraHybrid</strong>
+      <small>Inter-School Challenge 2027</small>
+    </div>
+
+    <div>
+      Powered by <strong>Mr. B</strong>
+      <small>The Innovation Oracle</small>
+    </div>
+
+  </div>
+</footer>
+
+<!-- REGISTRATION MODAL -->
+
+<div class="popup" id="reg">
+
+  <div class="box">
+
+    <div class="modal-heading">
+      <h3>Championship Registration</h3>
+      <p>
+        Complete the details below to register
+        for the Inter-School Challenge.
+      </p>
+    </div>
+
+    <label for="rSchool">School Name</label>
+    <input id="rSchool"
+      placeholder="Enter full school name">
+
+    <label for="rName">Student Full Name</label>
+    <input id="rName"
+      placeholder="Enter student full name">
+
+    <label for="rCat">Competition Category</label>
+    <select id="rCat">
+      <option>Primary</option>
+      <option>Junior Secondary</option>
+      <option>Senior Secondary</option>
+    </select>
+
+    <label for="rPhone">Phone / WhatsApp (Login ID)</label>
+    <input id="rPhone" type="tel"
+      placeholder="0800 000 0000">
+
+    <label for="rPass">Create Password</label>
+    <input id="rPass" type="password"
+      autocomplete="new-password"
+      placeholder="Create your password">
+
+    <div class="pay">
+
+      <div class="pay-label">
+        Registration Payment · OPay
+      </div>
+
+      <b>8147699555</b>
+
+      <small>Ekpo Bassey – OPay</small>
+
+      <small style="margin-top:10px">
+        Registration fee: ₦2,000 per student.
+        Enter your transaction ID after payment.
+      </small>
+
+    </div>
+
+    <label for="rTx">OPay Transaction ID</label>
+    <input id="rTx"
+      placeholder="Enter payment transaction ID">
+
+    <button class="submit" onclick="doRegister()">
+      Submit Registration
+    </button>
+
+    <button class="close" onclick="closePop()">
+      Close
+    </button>
+
+  </div>
+
+</div>
+
+<!-- ADMIN MODAL -->
+
+<div class="popup" id="admin">
+
+  <div class="box">
+
+    <div id="adminSetup">
+
+      <div class="modal-heading">
+        <h3>Super Admin Setup</h3>
+        <p>Create your administrator login credentials.</p>
+      </div>
+
+      <label for="newAUser">Admin Username</label>
+      <input id="newAUser" placeholder="Enter username">
+
+      <label for="newAPass">Admin Password</label>
+      <input id="newAPass" type="password"
+        placeholder="Create password">
+
+      <label for="newAPass2">Confirm Password</label>
+      <input id="newAPass2" type="password"
+        placeholder="Confirm password">
+
+      <button class="submit" onclick="createAdmin()">
+        Create Admin Account
+      </button>
+
+      <button class="close" onclick="closePop()">
+        Close
+      </button>
+
+    </div>
+
+    <div id="adminLogin" style="display:none">
+
+      <div class="modal-heading">
+        <h3>Super Admin Login</h3>
+        <p>Enter your administrator credentials.</p>
+      </div>
+
+      <label for="aUser">Username</label>
+      <input id="aUser" placeholder="Admin username">
+
+      <label for="aPass">Password</label>
+      <input id="aPass" type="password"
+        placeholder="Admin password">
+
+      <button class="submit" onclick="doAdminLogin()">
+        Login to Dashboard
+      </button>
+
+      <button class="close" onclick="closePop()">
+        Close
+      </button>
+
+    </div>
+
+    <div id="adminArea" style="display:none">
+
+      <button class="logout" onclick="adminLogout()">
+        Logout
+      </button>
+
+      <h3>Admin Dashboard</h3>
+
+      <p>
+        Welcome back, <b id="adminNameShow"></b>
+      </p>
+
+      <div class="stat">
+
+        <div>
+          <b id="totalReg">0</b>
+          <small>Registered</small>
+        </div>
+
+        <div>
+          <b id="totalApp">0</b>
+          <small>Approved</small>
+        </div>
+
+        <div>
+          <b id="totalPend">0</b>
+          <small>Pending</small>
+        </div>
+
+      </div>
+
+      <div id="adminList"></div>
+
+      <button class="close" onclick="closePop()">
+        Close Dashboard
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- SCHOOL / STUDENT LOGIN -->
+
+<div class="popup" id="school">
+
+  <div class="box">
+
+    <div class="modal-heading">
+      <h3>School / Student Login</h3>
+      <p>
+        Use your registered phone number and password.
+      </p>
+    </div>
+
+    <label for="sPhone">Phone Number (Login ID)</label>
+    <input id="sPhone" type="tel"
+      placeholder="0800 000 0000">
+
+    <label for="sPass">Password</label>
+    <input id="sPass" type="password"
+      placeholder="Enter password">
+
+    <button class="submit" onclick="doSchoolLogin()">
+      Login to Portal
+    </button>
+
+    <div id="schoolArea" style="display:none"></div>
+
+    <button class="close" onclick="closePop()">
+      Close
+    </button>
+
+  </div>
+
+</div>
+
+<!-- LIVE UPDATES -->
+
+<div class="popup" id="live">
+
+  <div class="box">
+
+    <div class="modal-heading">
+      <h3>Championship Updates</h3>
+      <p>View approved participants.</p>
+    </div>
+
+    <div id="liveList"></div>
+
+    <button class="close" onclick="closePop()">
+      Close
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+/* =========================
+   MODAL CONTROLS
+========================= */
+
+function openPop(id) {
+  closePop();
+
+  document.getElementById(id).style.display = "block";
+  document.body.style.overflow = "hidden";
+
+  if (id === "admin") {
+    checkAdminSetup();
+  }
+
+  if (id === "live") {
+    renderLive();
+  }
+
+  if (id === "school") {
+    document.getElementById("schoolArea").style.display = "none";
+    document.getElementById("sPass").value = "";
+  }
+}
+
+function closePop() {
+  document.querySelectorAll(".popup").forEach(function(p) {
+    p.style.display = "none";
+  });
+
+  document.body.style.overflow = "";
+}
+
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Escape") {
+    closePop();
+  }
+});
+
+/* =========================
+   LOCAL STORAGE
+========================= */
+
+function getRegs() {
+  try {
+    return JSON.parse(
+      localStorage.getItem("quizora_regs") || "[]"
+    );
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveRegs(regs) {
+  localStorage.setItem(
+    "quizora_regs",
+    JSON.stringify(regs)
+  );
+}
+
+/* Escape user-entered text before HTML display. */
+
+function esc(value) {
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    function(c) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[c];
+    }
+  );
+}
+
+function val(id) {
+  return document.getElementById(id).value.trim();
+}
+
+/* =========================
+   REGISTRATION
+========================= */
+
+function doRegister() {
+
+  var s = val("rSchool");
+  var n = val("rName");
+  var c = val("rCat");
+  var p = val("rPhone");
+  var pw = document.getElementById("rPass").value;
+  var tx = val("rTx");
+
+  if (!s || !n || !p || !pw || !tx) {
+    alert("Please complete all registration fields.");
+    return;
+  }
+
+  var regs = getRegs();
+
+  if (regs.some(function(r) {
+    return r.phone === p;
+  })) {
+    alert("This phone number is already registered.");
+    return;
+  }
+
+  regs.push({
+    school: s,
+    name: n,
+    cat: c,
+    phone: p,
+    pass: pw,
+    tx: tx,
+    status: "Pending",
+    date: new Date().toLocaleDateString()
+  });
+
+  saveRegs(regs);
+
+  alert(
+    "Registration submitted successfully.\n\n" +
+    "Login ID: " + p + "\n" +
+    "Status: Pending payment verification."
+  );
+
+  [
+    "rSchool",
+    "rName",
+    "rPhone",
+    "rPass",
+    "rTx"
+  ].forEach(function(id) {
+    document.getElementById(id).value = "";
+  });
+
+  closePop();
+}
+
+/* =========================
+   ADMIN SETUP
+========================= */
+
+function checkAdminSetup() {
+
+  var savedUser =
+    localStorage.getItem("quizora_admin_user");
+
+  var savedPass =
+    localStorage.getItem("quizora_admin_pass");
+
+  document.getElementById("adminArea").style.display = "none";
+  document.getElementById("aUser").value = "";
+  document.getElementById("aPass").value = "";
+
+  if (!savedUser || !savedPass) {
+
+    document.getElementById("adminSetup").style.display = "block";
+    document.getElementById("adminLogin").style.display = "none";
+
+  } else {
+
+    document.getElementById("adminSetup").style.display = "none";
+    document.getElementById("adminLogin").style.display = "block";
+
+  }
+}
+
+function createAdmin() {
+
+  var u = val("newAUser");
+  var p1 = document.getElementById("newAPass").value;
+  var p2 = document.getElementById("newAPass2").value;
+
+  if (!u || !p1) {
+    alert("Enter username and password.");
+    return;
+  }
+
+  if (p1 !== p2) {
+    alert("Passwords do not match.");
+    return;
+  }
+
+  if (p1.length < 8) {
+    alert("Use at least 8 characters for your password.");
+    return;
+  }
+
+  localStorage.setItem("quizora_admin_user", u);
+  localStorage.setItem("quizora_admin_pass", p1);
+
+  document.getElementById("newAPass").value = "";
+  document.getElementById("newAPass2").value = "";
+
+  alert("Admin account created. You can now log in.");
+
+  document.getElementById("adminSetup").style.display = "none";
+  document.getElementById("adminLogin").style.display = "block";
+}
+
+/* =========================
+   ADMIN LOGIN
+========================= */
+
+function doAdminLogin() {
+
+  var savedUser =
+    localStorage.getItem("quizora_admin_user");
+
+  var savedPass =
+    localStorage.getItem("quizora_admin_pass");
+
+  if (
+    !savedUser ||
+    val("aUser") !== savedUser ||
+    document.getElementById("aPass").value !== savedPass
+  ) {
+    alert("Incorrect admin login.");
+    return;
+  }
+
+  document.getElementById("adminSetup").style.display = "none";
+  document.getElementById("adminLogin").style.display = "none";
+  document.getElementById("adminArea").style.display = "block";
+
+  document.getElementById("adminNameShow").textContent =
+    savedUser;
+
+  document.getElementById("aUser").value = "";
+  document.getElementById("aPass").value = "";
+
+  renderAdmin();
+}
+
+function adminLogout() {
+
+  document.getElementById("adminArea").style.display = "none";
+  document.getElementById("adminLogin").style.display = "block";
+  document.getElementById("adminSetup").style.display = "none";
+
+}
+
+/* =========================
+   ADMIN DASHBOARD
+========================= */
+
+function renderAdmin() {
+
+  var regs = getRegs();
+
+  document.getElementById("totalReg").textContent =
+    regs.length;
+
+  document.getElementById("totalApp").textContent =
+    regs.filter(function(r) {
+      return r.status === "Approved";
+    }).length;
+
+  document.getElementById("totalPend").textContent =
+    regs.filter(function(r) {
+      return r.status === "Pending";
+    }).length;
+
+  var html = "";
+
+  if (regs.length === 0) {
+    html = '<div class="empty">No registrations yet.</div>';
+  }
+
+  regs.forEach(function(r, i) {
+
+    var status = ["Approved", "Pending", "Rejected"]
+      .includes(r.status) ? r.status : "Pending";
+
+    html += `
+      <div class="card">
+
+        <b>${esc(r.name)}</b><br>
+
+        <small>
+          School: ${esc(r.school)}<br>
+          Category: ${esc(r.cat)}<br>
+          Phone: ${esc(r.phone)}<br>
+          Transaction ID: ${esc(r.tx)}<br>
+          Date: ${esc(r.date)}
+        </small><br>
+
+        <span class="badge ${status.toLowerCase()}">
+          ${status}
+        </span><br>
+
+        <button class="mini approve"
+          onclick="setStatus(${i}, 'Approved')">
+          Approve
+        </button>
+
+        <button class="mini reject"
+          onclick="setStatus(${i}, 'Rejected')">
+          Reject
+        </button>
+
+      </div>
+    `;
+
+  });
+
+  document.getElementById("adminList").innerHTML = html;
+}
+
+function setStatus(i, status) {
+
+  var regs = getRegs();
+
+  if (!regs[i]) return;
+
+  regs[i].status = status;
+
+  saveRegs(regs);
+  renderAdmin();
+}
+
+/* =========================
+   SCHOOL / STUDENT LOGIN
+========================= */
+
+function doSchoolLogin() {
+
+  var p = val("sPhone");
+  var pw = document.getElementById("sPass").value;
+
+  var u = getRegs().find(function(r) {
+    return r.phone === p && r.pass === pw;
+  });
+
+  var area = document.getElementById("schoolArea");
+
+  area.style.display = "block";
+
+  if (!u) {
+
+    area.innerHTML = `
+      <div class="card">
+        <b>Login Failed</b><br>
+        <small>Check your phone number and password.</small>
+      </div>
+    `;
+
+    return;
+  }
+
+  var status = ["Approved", "Pending", "Rejected"]
+    .includes(u.status) ? u.status : "Pending";
+
+  var message = "Pending payment verification.";
+
+  if (status === "Approved") {
+    message = "Your registration has been approved.";
+  }
+
+  if (status === "Rejected") {
+    message = "Payment not confirmed. Contact the administrator.";
+  }
+
+  area.innerHTML = `
+    <div class="card">
+
+      <b>Welcome, ${esc(u.name)}</b><br>
+
+      <small>
+        School: ${esc(u.school)}<br>
+        Category: ${esc(u.cat)}<br>
+        Phone: ${esc(u.phone)}<br>
+        Transaction ID: ${esc(u.tx)}
+      </small><br>
+
+      <span class="badge ${status.toLowerCase()}">
+        ${status}
+      </span><br>
+
+      <small>${message}</small>
+
+    </div>
+  `;
+
+  document.getElementById("sPass").value = "";
+}
+
+/* =========================
+   CHAMPIONSHIP UPDATES
+========================= */
+
+function renderLive() {
+
+  var regs = getRegs().filter(function(r) {
+    return r.status === "Approved";
+  });
+
+  var html = "";
+
+  if (regs.length === 0) {
+
+    html = `
+      <div class="empty">
+        No approved participants yet.
+      </div>
+    `;
+
+  } else {
+
+    html = `
+      <p><b>Approved Participants</b></p>
+    `;
+
+    regs.forEach(function(r) {
+
+      html += `
+        <div class="card">
+
+          <b>${esc(r.name)}</b><br>
+
+          <small>
+            ${esc(r.school)} · ${esc(r.cat)}
+          </small><br>
+
+          <span class="badge approved">
+            Approved
+          </span>
+
+        </div>
+      `;
+
+    });
+
+  }
+
+  document.getElementById("liveList").innerHTML = html;
+}
+</script>
+
+</body>
+</html>
