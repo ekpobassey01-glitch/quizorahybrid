@@ -48,6 +48,11 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
@@ -60,9 +65,7 @@ select:focus-visible {
   margin: auto;
 }
 
-/* =========================
-   NAVIGATION
-========================= */
+/* NAVIGATION */
 
 .header {
   background: var(--white);
@@ -127,9 +130,7 @@ select:focus-visible {
   font-weight: 600;
 }
 
-/* =========================
-   HERO SECTION
-========================= */
+/* HERO */
 
 .hero {
   position: relative;
@@ -164,7 +165,6 @@ select:focus-visible {
   position: relative;
   z-index: 1;
   padding: 64px 0 58px;
-  max-width: 850px;
 }
 
 .eyebrow {
@@ -236,9 +236,7 @@ select:focus-visible {
   margin-top: 28px;
 }
 
-/* =========================
-   BUTTONS
-========================= */
+/* BUTTONS */
 
 .btn {
   display: inline-flex;
@@ -250,22 +248,11 @@ select:focus-visible {
   padding: 13px 22px;
   font-weight: 700;
   font-size: 14px;
-  transition:
-    background .18s ease,
-    transform .18s ease;
-}
-
-.btn:hover {
-  transform: translateY(-2px);
 }
 
 .btn-gold {
   background: var(--gold);
   color: var(--navy);
-}
-
-.btn-gold:hover {
-  background: #d7b86e;
 }
 
 .btn-outline {
@@ -289,9 +276,7 @@ select:focus-visible {
   width: 100%;
 }
 
-/* =========================
-   MAIN CONTENT
-========================= */
+/* MAIN CONTENT */
 
 .main {
   padding: 38px 0;
@@ -324,9 +309,7 @@ select:focus-visible {
   margin-bottom: 20px;
 }
 
-/* =========================
-   COMPETITION CATEGORIES
-========================= */
+/* CATEGORIES */
 
 .categories {
   display: grid;
@@ -379,9 +362,7 @@ select:focus-visible {
   font-size: 14px;
 }
 
-/* =========================
-   PORTAL ACCESS
-========================= */
+/* PORTAL ACCESS */
 
 .portal-grid {
   display: grid;
@@ -408,9 +389,7 @@ select:focus-visible {
   margin-bottom: 14px;
 }
 
-/* =========================
-   SPONSORS
-========================= */
+/* SPONSORS */
 
 .sponsors {
   background: var(--white);
@@ -440,9 +419,7 @@ select:focus-visible {
   padding: 8px;
 }
 
-/* =========================
-   FOOTER
-========================= */
+/* FOOTER */
 
 .footer {
   background: var(--navy);
@@ -468,9 +445,7 @@ select:focus-visible {
   color: #a9b8cc;
 }
 
-/* =========================
-   MODAL WINDOWS
-========================= */
+/* MODALS */
 
 .popup {
   display: none;
@@ -557,9 +532,7 @@ select:focus-visible {
   font-weight: 600;
 }
 
-/* =========================
-   PAYMENT DETAILS
-========================= */
+/* PAYMENT DETAILS */
 
 .pay {
   background: #faf6eb;
@@ -591,121 +564,38 @@ select:focus-visible {
   color: #665b42;
 }
 
-/* =========================
-   DASHBOARD
-========================= */
+/* REGISTRATION RESULT */
 
-.card {
-  background: #f8fafc;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 15px;
-  margin-top: 12px;
+.result {
+  display: none;
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 9px;
   overflow-wrap: anywhere;
 }
 
-.card b {
-  font-size: 16px;
-  color: var(--navy);
-}
-
-.card small {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.badge {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 700;
-  margin-top: 7px;
-}
-
-.pending {
-  background: #fef0c7;
-  color: #854d0e;
-}
-
-.approved {
+.result.success {
   background: #dcfae6;
   color: #166534;
 }
 
-.rejected {
+.result.error {
   background: #fee2e2;
   color: #991b1b;
 }
 
-.mini {
-  padding: 8px 13px;
-  border: none;
-  border-radius: 7px;
-  font-size: 12px;
-  font-weight: 700;
-  margin-right: 6px;
-  margin-top: 9px;
-}
-
-.approve {
-  background: var(--green);
-  color: white;
-}
-
-.reject {
-  background: var(--red);
-  color: white;
-}
-
-.stat {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-top: 15px;
-}
-
-.stat div {
-  background: var(--navy);
-  color: white;
-  border-radius: 9px;
-  padding: 12px 5px;
-  text-align: center;
-}
-
-.stat b {
+.result b {
   display: block;
-  font-size: 24px;
-  color: var(--gold);
+  margin-bottom: 5px;
 }
 
-.stat small {
-  font-size: 11px;
-  color: #e2e8f0;
-}
-
-.logout {
-  background: var(--red);
-  color: white;
-  border: none;
-  padding: 8px 14px;
-  border-radius: 7px;
+.result-code {
   font-weight: 700;
-  font-size: 12px;
-  float: right;
+  margin: 8px 0;
+  user-select: all;
 }
 
-.empty {
-  padding: 20px;
-  text-align: center;
-  color: var(--muted);
-  background: var(--paper);
-  border-radius: 9px;
-}
-
-/* =========================
-   MOBILE RESPONSIVENESS
-========================= */
+/* MOBILE */
 
 @media (max-width: 700px) {
   .nav {
@@ -742,7 +632,8 @@ select:focus-visible {
     width: 100%;
   }
 
-  .categories {
+  .categories,
+  .portal-grid {
     grid-template-columns: 1fr;
     gap: 12px;
   }
@@ -753,10 +644,6 @@ select:focus-visible {
 
   .category-number {
     margin-bottom: 9px;
-  }
-
-  .portal-grid {
-    grid-template-columns: 1fr;
   }
 
   .sponsor-grid {
@@ -781,10 +668,6 @@ select:focus-visible {
   html {
     scroll-behavior: auto;
   }
-
-  .btn {
-    transition: none;
-  }
 }
 </style>
 </head>
@@ -798,6 +681,7 @@ select:focus-visible {
 
     <div class="brand">
       <div class="logo">Q</div>
+
       <div>
         <div class="brand-name">QuizoraHybrid</div>
         <div class="brand-sub">Academic Challenge</div>
@@ -805,11 +689,12 @@ select:focus-visible {
     </div>
 
     <div class="nav-actions">
-      <button class="nav-btn" onclick="openPop('admin')">
-        Admin Login
+      <button class="nav-btn" onclick="openPop('reg')">
+        Register
       </button>
-      <button class="nav-btn" onclick="openPop('school')">
-        School / Student
+
+      <button class="nav-btn" onclick="openPop('live')">
+        Updates
       </button>
     </div>
 
@@ -838,6 +723,7 @@ select:focus-visible {
     </p>
 
     <div class="hero-meta">
+
       <div class="meta-item">
         <span class="meta-mark">◆</span>
         Akwa Ibom State
@@ -852,6 +738,7 @@ select:focus-visible {
         <span class="meta-mark">◆</span>
         ₦2,000 Registration
       </div>
+
     </div>
 
     <div class="hero-actions">
@@ -863,7 +750,7 @@ select:focus-visible {
 
       <button class="btn btn-outline"
         onclick="openPop('live')">
-        View Live Updates
+        View Updates
       </button>
 
     </div>
@@ -915,7 +802,7 @@ select:focus-visible {
 
   </section>
 
-  <!-- PORTAL ACCESS -->
+  <!-- REGISTRATION ACCESS -->
 
   <section class="section">
 
@@ -924,43 +811,43 @@ select:focus-visible {
     </div>
 
     <h2 class="section-title">
-      Portal Access
+      Participant Portal
     </h2>
 
     <p class="section-desc">
-      Access your registration or manage the championship.
+      Register students for the championship.
     </p>
 
     <div class="portal-grid">
 
       <article class="portal-card">
 
-        <h3>School / Student Portal</h3>
+        <h3>School / Student Registration</h3>
 
         <p>
-          Sign in to check your registration and
-          payment approval status.
+          Register each participating student and receive
+          a unique registration code.
         </p>
 
         <button class="btn btn-navy full"
-          onclick="openPop('school')">
-          Student Login
+          onclick="openPop('reg')">
+          Register Student
         </button>
 
       </article>
 
       <article class="portal-card">
 
-        <h3>Administration</h3>
+        <h3>Championship Updates</h3>
 
         <p>
-          Manage registrations, verify payments
-          and review participant records.
+          Check registration instructions and
+          competition announcements.
         </p>
 
         <button class="btn btn-light full"
-          onclick="openPop('admin')">
-          Super Admin Login
+          onclick="openPop('live')">
+          View Updates
         </button>
 
       </article>
@@ -1025,225 +912,138 @@ select:focus-visible {
 
 <!-- REGISTRATION MODAL -->
 
-<div class="popup" id="reg">
+<div class="popup" id="reg"
+  role="dialog" aria-modal="true"
+  aria-labelledby="regTitle">
 
   <div class="box">
 
     <div class="modal-heading">
-      <h3>Championship Registration</h3>
+
+      <h3 id="regTitle">
+        Championship Registration
+      </h3>
+
       <p>
         Complete the details below to register
-        for the Inter-School Challenge.
+        a student for the Inter-School Challenge.
       </p>
+
     </div>
 
-    <label for="rSchool">School Name</label>
-    <input id="rSchool"
-      placeholder="Enter full school name">
+    <form id="registrationForm">
 
-    <label for="rName">Student Full Name</label>
-    <input id="rName"
-      placeholder="Enter student full name">
+      <label for="rSchool">School Name</label>
 
-    <label for="rCat">Competition Category</label>
-    <select id="rCat">
-      <option>Primary</option>
-      <option>Junior Secondary</option>
-      <option>Senior Secondary</option>
-    </select>
+      <input id="rSchool"
+        placeholder="Enter full school name"
+        maxlength="200" required>
 
-    <label for="rPhone">Phone / WhatsApp (Login ID)</label>
-    <input id="rPhone" type="tel"
-      placeholder="0800 000 0000">
+      <label for="rName">Student Full Name</label>
 
-    <label for="rPass">Create Password</label>
-    <input id="rPass" type="password"
-      autocomplete="new-password"
-      placeholder="Create your password">
+      <input id="rName"
+        placeholder="Enter student full name"
+        maxlength="200" required>
+
+      <label for="rCat">Competition Category</label>
+
+      <select id="rCat" required>
+        <option value="">Select category</option>
+        <option value="Primary">Primary</option>
+        <option value="Junior Secondary">
+          Junior Secondary
+        </option>
+        <option value="Senior Secondary">
+          Senior Secondary
+        </option>
+      </select>
+
+      <div class="pay">
+
+        <div class="pay-label">
+          Registration Payment · OPay
+        </div>
+
+        <b>8147699555</b>
+
+        <small>Ekpo Bassey – OPay</small>
+
+        <small style="margin-top:10px">
+          Registration fee: ₦2,000 per student.
+          Keep your payment receipt for verification.
+        </small>
+
+      </div>
+
+      <div id="registrationResult"
+        class="result" role="status"
+        aria-live="polite">
+      </div>
+
+      <button class="submit" id="registerButton"
+        type="submit">
+        Submit Registration
+      </button>
+
+    </form>
+
+    <button class="close" type="button"
+      onclick="closePop()">
+      Close
+    </button>
+
+  </div>
+
+</div>
+
+<!-- CHAMPIONSHIP UPDATES -->
+
+<div class="popup" id="live"
+  role="dialog" aria-modal="true"
+  aria-labelledby="liveTitle">
+
+  <div class="box">
+
+    <div class="modal-heading">
+
+      <h3 id="liveTitle">
+        Championship Updates
+      </h3>
+
+      <p>
+        Inter-School Challenge 2027
+      </p>
+
+    </div>
 
     <div class="pay">
 
       <div class="pay-label">
-        Registration Payment · OPay
+        Registration Information
       </div>
-
-      <b>8147699555</b>
-
-      <small>Ekpo Bassey – OPay</small>
-
-      <small style="margin-top:10px">
-        Registration fee: ₦2,000 per student.
-        Enter your transaction ID after payment.
-      </small>
-
-    </div>
-
-    <label for="rTx">OPay Transaction ID</label>
-    <input id="rTx"
-      placeholder="Enter payment transaction ID">
-
-    <button class="submit" onclick="doRegister()">
-      Submit Registration
-    </button>
-
-    <button class="close" onclick="closePop()">
-      Close
-    </button>
-
-  </div>
-
-</div>
-
-<!-- ADMIN MODAL -->
-
-<div class="popup" id="admin">
-
-  <div class="box">
-
-    <div id="adminSetup">
-
-      <div class="modal-heading">
-        <h3>Super Admin Setup</h3>
-        <p>Create your administrator login credentials.</p>
-      </div>
-
-      <label for="newAUser">Admin Username</label>
-      <input id="newAUser" placeholder="Enter username">
-
-      <label for="newAPass">Admin Password</label>
-      <input id="newAPass" type="password"
-        placeholder="Create password">
-
-      <label for="newAPass2">Confirm Password</label>
-      <input id="newAPass2" type="password"
-        placeholder="Confirm password">
-
-      <button class="submit" onclick="createAdmin()">
-        Create Admin Account
-      </button>
-
-      <button class="close" onclick="closePop()">
-        Close
-      </button>
-
-    </div>
-
-    <div id="adminLogin" style="display:none">
-
-      <div class="modal-heading">
-        <h3>Super Admin Login</h3>
-        <p>Enter your administrator credentials.</p>
-      </div>
-
-      <label for="aUser">Username</label>
-      <input id="aUser" placeholder="Admin username">
-
-      <label for="aPass">Password</label>
-      <input id="aPass" type="password"
-        placeholder="Admin password">
-
-      <button class="submit" onclick="doAdminLogin()">
-        Login to Dashboard
-      </button>
-
-      <button class="close" onclick="closePop()">
-        Close
-      </button>
-
-    </div>
-
-    <div id="adminArea" style="display:none">
-
-      <button class="logout" onclick="adminLogout()">
-        Logout
-      </button>
-
-      <h3>Admin Dashboard</h3>
 
       <p>
-        Welcome back, <b id="adminNameShow"></b>
+        Registration is open for primary,
+        junior secondary and senior secondary
+        school students.
       </p>
 
-      <div class="stat">
-
-        <div>
-          <b id="totalReg">0</b>
-          <small>Registered</small>
-        </div>
-
-        <div>
-          <b id="totalApp">0</b>
-          <small>Approved</small>
-        </div>
-
-        <div>
-          <b id="totalPend">0</b>
-          <small>Pending</small>
-        </div>
-
-      </div>
-
-      <div id="adminList"></div>
-
-      <button class="close" onclick="closePop()">
-        Close Dashboard
-      </button>
-
-    </div>
-
-  </div>
-
-</div>
-
-<!-- SCHOOL / STUDENT LOGIN -->
-
-<div class="popup" id="school">
-
-  <div class="box">
-
-    <div class="modal-heading">
-      <h3>School / Student Login</h3>
       <p>
-        Use your registered phone number and password.
+        Registration fee is ₦2,000 per student.
+        Each successful registration receives
+        a unique registration code.
       </p>
+
+      <p>
+        Payment verification and the approved
+        participants list will be available
+        when the administration system is connected.
+      </p>
+
     </div>
 
-    <label for="sPhone">Phone Number (Login ID)</label>
-    <input id="sPhone" type="tel"
-      placeholder="0800 000 0000">
-
-    <label for="sPass">Password</label>
-    <input id="sPass" type="password"
-      placeholder="Enter password">
-
-    <button class="submit" onclick="doSchoolLogin()">
-      Login to Portal
-    </button>
-
-    <div id="schoolArea" style="display:none"></div>
-
-    <button class="close" onclick="closePop()">
-      Close
-    </button>
-
-  </div>
-
-</div>
-
-<!-- LIVE UPDATES -->
-
-<div class="popup" id="live">
-
-  <div class="box">
-
-    <div class="modal-heading">
-      <h3>Championship Updates</h3>
-      <p>View approved participants.</p>
-    </div>
-
-    <div id="liveList"></div>
-
-    <button class="close" onclick="closePop()">
+    <button class="close" type="button"
+      onclick="closePop()">
       Close
     </button>
 
@@ -1252,9 +1052,7 @@ select:focus-visible {
 </div>
 
 <script>
-/* =========================
-   MODAL CONTROLS
-========================= */
+/* MODAL CONTROLS */
 
 function openPop(id) {
   closePop();
@@ -1262,17 +1060,8 @@ function openPop(id) {
   document.getElementById(id).style.display = "block";
   document.body.style.overflow = "hidden";
 
-  if (id === "admin") {
-    checkAdminSetup();
-  }
-
-  if (id === "live") {
-    renderLive();
-  }
-
-  if (id === "school") {
-    document.getElementById("schoolArea").style.display = "none";
-    document.getElementById("sPass").value = "";
+  if (id === "reg") {
+    document.getElementById("rSchool").focus();
   }
 }
 
@@ -1290,405 +1079,136 @@ document.addEventListener("keydown", function(e) {
   }
 });
 
-/* =========================
-   LOCAL STORAGE
-========================= */
-
-function getRegs() {
-  try {
-    return JSON.parse(
-      localStorage.getItem("quizora_regs") || "[]"
-    );
-  } catch (e) {
-    return [];
-  }
-}
-
-function saveRegs(regs) {
-  localStorage.setItem(
-    "quizora_regs",
-    JSON.stringify(regs)
-  );
-}
-
-/* Escape user-entered text before HTML display. */
-
-function esc(value) {
-  return String(value ?? "").replace(
-    /[&<>"']/g,
-    function(c) {
-      return {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      }[c];
-    }
-  );
-}
-
 function val(id) {
   return document.getElementById(id).value.trim();
 }
 
-/* =========================
-   REGISTRATION
-========================= */
+/* REGISTRATION RESULT */
 
-function doRegister() {
-
-  var s = val("rSchool");
-  var n = val("rName");
-  var c = val("rCat");
-  var p = val("rPhone");
-  var pw = document.getElementById("rPass").value;
-  var tx = val("rTx");
-
-  if (!s || !n || !p || !pw || !tx) {
-    alert("Please complete all registration fields.");
-    return;
-  }
-
-  var regs = getRegs();
-
-  if (regs.some(function(r) {
-    return r.phone === p;
-  })) {
-    alert("This phone number is already registered.");
-    return;
-  }
-
-  regs.push({
-    school: s,
-    name: n,
-    cat: c,
-    phone: p,
-    pass: pw,
-    tx: tx,
-    status: "Pending",
-    date: new Date().toLocaleDateString()
-  });
-
-  saveRegs(regs);
-
-  alert(
-    "Registration submitted successfully.\n\n" +
-    "Login ID: " + p + "\n" +
-    "Status: Pending payment verification."
+function showResult(type, heading, message, code) {
+  const result = document.getElementById(
+    "registrationResult"
   );
 
-  [
-    "rSchool",
-    "rName",
-    "rPhone",
-    "rPass",
-    "rTx"
-  ].forEach(function(id) {
-    document.getElementById(id).value = "";
+  result.className = "result " + type;
+  result.style.display = "block";
+  result.replaceChildren();
+
+  const title = document.createElement("b");
+  title.textContent = heading;
+  result.appendChild(title);
+
+  const description = document.createElement("div");
+  description.textContent = message;
+  result.appendChild(description);
+
+  if (code) {
+    const codeBox = document.createElement("div");
+    codeBox.className = "result-code";
+    codeBox.textContent = code;
+    result.appendChild(codeBox);
+  }
+
+  result.scrollIntoView({
+    behavior: "smooth",
+    block: "nearest"
   });
-
-  closePop();
 }
 
-/* =========================
-   ADMIN SETUP
-========================= */
+/* DATABASE REGISTRATION */
 
-function checkAdminSetup() {
+let submitting = false;
 
-  var savedUser =
-    localStorage.getItem("quizora_admin_user");
+document.getElementById("registrationForm")
+  .addEventListener("submit", doRegister);
 
-  var savedPass =
-    localStorage.getItem("quizora_admin_pass");
+async function doRegister(event) {
+  event.preventDefault();
 
-  document.getElementById("adminArea").style.display = "none";
-  document.getElementById("aUser").value = "";
-  document.getElementById("aPass").value = "";
+  if (submitting) return;
 
-  if (!savedUser || !savedPass) {
+  const school = val("rSchool");
+  const student = val("rName");
+  const category = val("rCat");
 
-    document.getElementById("adminSetup").style.display = "block";
-    document.getElementById("adminLogin").style.display = "none";
-
-  } else {
-
-    document.getElementById("adminSetup").style.display = "none";
-    document.getElementById("adminLogin").style.display = "block";
-
-  }
-}
-
-function createAdmin() {
-
-  var u = val("newAUser");
-  var p1 = document.getElementById("newAPass").value;
-  var p2 = document.getElementById("newAPass2").value;
-
-  if (!u || !p1) {
-    alert("Enter username and password.");
+  if (!school || !student || !category) {
+    showResult(
+      "error",
+      "Missing details",
+      "Please complete all registration fields."
+    );
     return;
   }
 
-  if (p1 !== p2) {
-    alert("Passwords do not match.");
-    return;
+  const button = document.getElementById(
+    "registerButton"
+  );
+
+  const resultBox = document.getElementById(
+    "registrationResult"
+  );
+
+  submitting = true;
+  button.disabled = true;
+  button.textContent = "Submitting...";
+  resultBox.style.display = "none";
+
+  try {
+    const response = await fetch(
+      "/api/challenge/register",
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+          school_name: school,
+          student_name: student,
+          category: category
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.message || "Registration failed."
+      );
+    }
+
+    if (!result.registration_code) {
+      throw new Error(
+        "No registration code was returned."
+      );
+    }
+
+    showResult(
+      "success",
+      "Registration successful",
+      "Save this registration code. " +
+      "Payment status: Pending verification.",
+      result.registration_code
+    );
+
+    document.getElementById("registrationForm").reset();
+
+  } catch (error) {
+    showResult(
+      "error",
+      "Registration not confirmed",
+      "We could not confirm your registration. " +
+      "Please contact the administrator before " +
+      "submitting again to avoid duplicates."
+    );
+
+  } finally {
+    submitting = false;
+    button.disabled = false;
+    button.textContent = "Submit Registration";
   }
-
-  if (p1.length < 8) {
-    alert("Use at least 8 characters for your password.");
-    return;
-  }
-
-  localStorage.setItem("quizora_admin_user", u);
-  localStorage.setItem("quizora_admin_pass", p1);
-
-  document.getElementById("newAPass").value = "";
-  document.getElementById("newAPass2").value = "";
-
-  alert("Admin account created. You can now log in.");
-
-  document.getElementById("adminSetup").style.display = "none";
-  document.getElementById("adminLogin").style.display = "block";
-}
-
-/* =========================
-   ADMIN LOGIN
-========================= */
-
-function doAdminLogin() {
-
-  var savedUser =
-    localStorage.getItem("quizora_admin_user");
-
-  var savedPass =
-    localStorage.getItem("quizora_admin_pass");
-
-  if (
-    !savedUser ||
-    val("aUser") !== savedUser ||
-    document.getElementById("aPass").value !== savedPass
-  ) {
-    alert("Incorrect admin login.");
-    return;
-  }
-
-  document.getElementById("adminSetup").style.display = "none";
-  document.getElementById("adminLogin").style.display = "none";
-  document.getElementById("adminArea").style.display = "block";
-
-  document.getElementById("adminNameShow").textContent =
-    savedUser;
-
-  document.getElementById("aUser").value = "";
-  document.getElementById("aPass").value = "";
-
-  renderAdmin();
-}
-
-function adminLogout() {
-
-  document.getElementById("adminArea").style.display = "none";
-  document.getElementById("adminLogin").style.display = "block";
-  document.getElementById("adminSetup").style.display = "none";
-
-}
-
-/* =========================
-   ADMIN DASHBOARD
-========================= */
-
-function renderAdmin() {
-
-  var regs = getRegs();
-
-  document.getElementById("totalReg").textContent =
-    regs.length;
-
-  document.getElementById("totalApp").textContent =
-    regs.filter(function(r) {
-      return r.status === "Approved";
-    }).length;
-
-  document.getElementById("totalPend").textContent =
-    regs.filter(function(r) {
-      return r.status === "Pending";
-    }).length;
-
-  var html = "";
-
-  if (regs.length === 0) {
-    html = '<div class="empty">No registrations yet.</div>';
-  }
-
-  regs.forEach(function(r, i) {
-
-    var status = ["Approved", "Pending", "Rejected"]
-      .includes(r.status) ? r.status : "Pending";
-
-    html += `
-      <div class="card">
-
-        <b>${esc(r.name)}</b><br>
-
-        <small>
-          School: ${esc(r.school)}<br>
-          Category: ${esc(r.cat)}<br>
-          Phone: ${esc(r.phone)}<br>
-          Transaction ID: ${esc(r.tx)}<br>
-          Date: ${esc(r.date)}
-        </small><br>
-
-        <span class="badge ${status.toLowerCase()}">
-          ${status}
-        </span><br>
-
-        <button class="mini approve"
-          onclick="setStatus(${i}, 'Approved')">
-          Approve
-        </button>
-
-        <button class="mini reject"
-          onclick="setStatus(${i}, 'Rejected')">
-          Reject
-        </button>
-
-      </div>
-    `;
-
-  });
-
-  document.getElementById("adminList").innerHTML = html;
-}
-
-function setStatus(i, status) {
-
-  var regs = getRegs();
-
-  if (!regs[i]) return;
-
-  regs[i].status = status;
-
-  saveRegs(regs);
-  renderAdmin();
-}
-
-/* =========================
-   SCHOOL / STUDENT LOGIN
-========================= */
-
-function doSchoolLogin() {
-
-  var p = val("sPhone");
-  var pw = document.getElementById("sPass").value;
-
-  var u = getRegs().find(function(r) {
-    return r.phone === p && r.pass === pw;
-  });
-
-  var area = document.getElementById("schoolArea");
-
-  area.style.display = "block";
-
-  if (!u) {
-
-    area.innerHTML = `
-      <div class="card">
-        <b>Login Failed</b><br>
-        <small>Check your phone number and password.</small>
-      </div>
-    `;
-
-    return;
-  }
-
-  var status = ["Approved", "Pending", "Rejected"]
-    .includes(u.status) ? u.status : "Pending";
-
-  var message = "Pending payment verification.";
-
-  if (status === "Approved") {
-    message = "Your registration has been approved.";
-  }
-
-  if (status === "Rejected") {
-    message = "Payment not confirmed. Contact the administrator.";
-  }
-
-  area.innerHTML = `
-    <div class="card">
-
-      <b>Welcome, ${esc(u.name)}</b><br>
-
-      <small>
-        School: ${esc(u.school)}<br>
-        Category: ${esc(u.cat)}<br>
-        Phone: ${esc(u.phone)}<br>
-        Transaction ID: ${esc(u.tx)}
-      </small><br>
-
-      <span class="badge ${status.toLowerCase()}">
-        ${status}
-      </span><br>
-
-      <small>${message}</small>
-
-    </div>
-  `;
-
-  document.getElementById("sPass").value = "";
-}
-
-/* =========================
-   CHAMPIONSHIP UPDATES
-========================= */
-
-function renderLive() {
-
-  var regs = getRegs().filter(function(r) {
-    return r.status === "Approved";
-  });
-
-  var html = "";
-
-  if (regs.length === 0) {
-
-    html = `
-      <div class="empty">
-        No approved participants yet.
-      </div>
-    `;
-
-  } else {
-
-    html = `
-      <p><b>Approved Participants</b></p>
-    `;
-
-    regs.forEach(function(r) {
-
-      html += `
-        <div class="card">
-
-          <b>${esc(r.name)}</b><br>
-
-          <small>
-            ${esc(r.school)} · ${esc(r.cat)}
-          </small><br>
-
-          <span class="badge approved">
-            Approved
-          </span>
-
-        </div>
-      `;
-
-    });
-
-  }
-
-  document.getElementById("liveList").innerHTML = html;
 }
 </script>
 
