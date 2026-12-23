@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,431 +8,101 @@
 
 <style>
 :root {
-  --navy: #0b1932;
-  --navy-light: #142846;
-  --gold: #c5a35a;
-  --gold-light: #f4e8ca;
-  --white: #ffffff;
-  --paper: #f5f7fa;
-  --ink: #17243a;
-  --muted: #64748b;
-  --line: #dce3ec;
-  --green: #18794e;
-  --red: #b42318;
-  --radius: 14px;
-  --shadow: 0 8px 28px rgba(11,25,50,.08);
+  --navy:#0b1932;--navy-light:#142846;--gold:#c5a35a;
+  --gold-light:#f4e8ca;--white:#fff;--paper:#f5f7fa;
+  --ink:#17243a;--muted:#64748b;--line:#dce3ec;
+  --green:#18794e;--red:#b42318;--radius:14px;
+  --shadow:0 8px 28px rgba(11,25,50,.08);
 }
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",Arial,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.65;cursor:wait}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+.container{width:min(1120px,100% - 36px);margin:auto}
+.header{background:var(--white);border-bottom:1px solid var(--line)}
+.nav{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;display:grid;place-items:center;background:var(--navy);border:2px solid var(--gold);border-radius:12px;color:var(--gold);font:bold 34px Georgia,serif;flex-shrink:0}
+.brand-name{font-size:21px;font-weight:800;color:var(--navy);line-height:1.2}
+.brand-sub{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;font-weight:600}
+.nav-actions{display:flex;gap:8px}
+.nav-btn{background:transparent;border:1px solid var(--line);color:var(--navy);padding:9px 15px;border-radius:8px;font-size:13px;font-weight:600}
+.hero{position:relative;overflow:hidden;background:linear-gradient(125deg,#09162c,#142846);color:var(--white);border-bottom:4px solid var(--gold)}
+.hero::after{content:"";position:absolute;width:380px;height:380px;right:-190px;top:-130px;border:1px solid rgba(197,163,90,.17);border-radius:50%;box-shadow:0 0 0 35px rgba(197,163,90,.035);pointer-events:none}
+.hero-inner{position:relative;z-index:1;padding:64px 0 58px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;padding:6px 12px;border:1px solid rgba(197,163,90,.45);border-radius:6px;color:#ead49e;font-size:11px;font-weight:700;letter-spacing:1.7px;text-transform:uppercase}
+.hero h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(38px,6.5vw,72px);letter-spacing:-1.8px;line-height:1.08;margin:19px 0 14px}
+.hero h1 span{color:#dfc17b}
+.hero-description{max-width:590px;color:#d4deed;font-size:clamp(15px,2vw,18px)}
+.hero-meta{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:21px;font-size:13px;color:#e2e8f0}
+.hero-meta span::before{content:"◆ ";color:var(--gold)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;border:none;border-radius:9px;padding:13px 22px;font-weight:700;font-size:14px}
+.btn-gold{background:var(--gold);color:var(--navy)}
+.btn-outline{background:transparent;color:var(--white);border:1px solid rgba(255,255,255,.4)}
+.btn-navy{background:var(--navy);color:var(--white)}
+.btn-light{background:var(--paper);color:var(--navy);border:1px solid var(--line)}
+.full{width:100%}
+.main{padding:38px 0}
+.section{margin-bottom:34px}
+.section-label{color:#927130;text-transform:uppercase;letter-spacing:1.8px;font-size:11px;font-weight:800;margin-bottom:5px}
+.section-title{color:var(--navy);font-size:clamp(24px,4vw,32px);line-height:1.25;margin-bottom:6px}
+.section-desc{font-size:15px;color:var(--muted);margin-bottom:20px}
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.category,.portal-card,.sponsors{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:23px}
+.category{box-shadow:var(--shadow);position:relative;overflow:hidden}
+.category::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--gold)}
+.category-number{width:38px;height:38px;border-radius:9px;background:var(--gold-light);color:var(--navy);display:grid;place-items:center;font-size:14px;font-weight:800;margin-bottom:14px}
+.category h3,.portal-card h3{color:var(--navy);font-size:19px;margin-bottom:5px}
+.category p,.portal-card p{color:var(--muted);font-size:14px}
+.portal-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.portal-card p{margin-bottom:14px}
+.sponsor-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:16px}
+.slot{min-height:66px;display:grid;place-items:center;text-align:center;border:1px dashed #cbd5e1;border-radius:8px;background:#f8fafc;color:#718096;font-size:11px;font-weight:600;padding:8px}
+.footer{background:var(--navy);color:#cbd5e1;padding:25px 0}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:13px}
+.footer strong{color:var(--gold)}
+.footer small{display:block;color:#a9b8cc}
+.popup{display:none;position:fixed;inset:0;z-index:100;background:rgba(4,12,26,.76);padding:18px;overflow-y:auto}
+.box{background:var(--white);color:var(--ink);max-width:500px;margin:22px auto;border-radius:18px;padding:26px;box-shadow:0 24px 70px rgba(0,0,0,.25)}
+.modal-heading{border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:18px}
+.box h3{font-size:24px;color:var(--navy);line-height:1.3}
+.box p{font-size:14px;color:var(--muted);margin-top:6px}
+.box label{display:block;margin-top:13px;font-size:13px;font-weight:700;color:var(--navy)}
+.box input,.box select{display:block;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:var(--ink);margin-top:5px;font-size:16px}
+.submit,.close{display:block;width:100%;border-radius:9px;padding:13px;margin-top:18px;font-weight:700}
+.submit{background:var(--navy);color:var(--white);border:none}
+.close{background:var(--paper);color:var(--navy);border:1px solid var(--line);margin-top:9px}
+.pay{background:#faf6eb;border:1px solid #e5d4aa;border-left:4px solid var(--gold);border-radius:9px;padding:15px;margin-top:16px;color:var(--navy)}
+.pay-label{font-size:11px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:#806020}
+.pay b{display:block;font-size:23px;letter-spacing:1px}
+.pay small{display:block;font-size:13px;color:#665b42}
+.result{margin-top:16px;padding:14px;border-radius:9px;overflow-wrap:anywhere}
+.result.success{background:#dcfae6;color:#166534}
+.result.error{background:#fee2e2;color:#991b1b}
+.result b{display:block;margin-bottom:5px}
+.result-code{font-weight:700;margin:8px 0;user-select:all}
+@media(max-width:700px){
+.nav{min-height:68px;flex-wrap:wrap;padding:12px 0}
+.brand-name{font-size:19px}
+.nav-actions{width:100%}
+.nav-btn{flex:1}
+.hero-inner{padding:36px 0}
+.hero-actions{flex-direction:column}
+.hero-actions .btn{width:100%}
+.categories,.portal-grid{grid-template-columns:1fr;gap:12px}
+.category{padding:18px}
+.category-number{margin-bottom:9px}
+.sponsor-grid{grid-template-columns:repeat(2,1fr)}
+.main{padding:26px 0}
+.box{padding:19px;margin:8px auto}
+.popup{padding:10px}
 }
-html { scroll-behavior: smooth; }
-body {
-  font-family: "Segoe UI", Arial, sans-serif;
-  background: var(--paper);
-  color: var(--ink);
-  line-height: 1.6;
-}
-button, input, select { font: inherit; }
-button { cursor: pointer; }
-button:disabled { opacity: .65; cursor: wait; }
-button:focus-visible,
-input:focus-visible,
-select:focus-visible {
-  outline: 3px solid var(--gold);
-  outline-offset: 3px;
-}
-[hidden] { display: none !important; }
-.container {
-  width: min(1120px, 100% - 36px);
-  margin: auto;
-}
-.header {
-  background: var(--white);
-  border-bottom: 1px solid var(--line);
-}
-.nav {
-  min-height: 78px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.logo {
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  background: var(--navy);
-  border: 2px solid var(--gold);
-  border-radius: 12px;
-  color: var(--gold);
-  font: bold 34px Georgia, serif;
-  flex-shrink: 0;
-}
-.brand-name {
-  font-size: 21px;
-  font-weight: 800;
-  color: var(--navy);
-  line-height: 1.2;
-}
-.brand-sub {
-  font-size: 10px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  font-weight: 600;
-}
-.nav-actions {
-  display: flex;
-  gap: 8px;
-}
-.nav-btn {
-  background: transparent;
-  border: 1px solid var(--line);
-  color: var(--navy);
-  padding: 9px 15px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-}
-.hero {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(125deg, #09162c, #142846);
-  color: var(--white);
-  border-bottom: 4px solid var(--gold);
-}
-.hero::after {
-  content: "";
-  position: absolute;
-  width: 380px;
-  height: 380px;
-  right: -190px;
-  top: -130px;
-  border: 1px solid rgba(197,163,90,.17);
-  border-radius: 50%;
-  box-shadow: 0 0 0 35px rgba(197,163,90,.035);
-  pointer-events: none;
-}
-.hero-inner {
-  position: relative;
-  z-index: 1;
-  padding: 64px 0 58px;
-}
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 6px 12px;
-  border: 1px solid rgba(197,163,90,.45);
-  border-radius: 6px;
-  color: #ead49e;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.7px;
-  text-transform: uppercase;
-}
-.hero h1 {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(38px, 6.5vw, 72px);
-  letter-spacing: -1.8px;
-  line-height: 1.08;
-  margin: 19px 0 14px;
-}
-.hero h1 span { color: #dfc17b; }
-.hero-description {
-  max-width: 590px;
-  color: #d4deed;
-  font-size: clamp(15px, 2vw, 18px);
-}
-.hero-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  margin-top: 21px;
-  font-size: 13px;
-  color: #e2e8f0;
-}
-.hero-meta span::before {
-  content: "◆ ";
-  color: var(--gold);
-}
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 28px;
-}
-.btn {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  border: none;
-  border-radius: 9px;
-  padding: 13px 22px;
-  font-weight: 700;
-  font-size: 14px;
-}
-.btn-gold { background: var(--gold); color: var(--navy); }
-.btn-outline {
-  background: transparent;
-  color: var(--white);
-  border: 1px solid rgba(255,255,255,.4);
-}
-.btn-navy { background: var(--navy); color: var(--white); }
-.btn-light {
-  background: var(--paper);
-  color: var(--navy);
-  border: 1px solid var(--line);
-}
-.full { width: 100%; }
-.main { padding: 38px 0; }
-.section { margin-bottom: 34px; }
-.section-label {
-  color: #927130;
-  text-transform: uppercase;
-  letter-spacing: 1.8px;
-  font-size: 11px;
-  font-weight: 800;
-  margin-bottom: 5px;
-}
-.section-title {
-  color: var(--navy);
-  font-size: clamp(24px, 4vw, 32px);
-  line-height: 1.25;
-  margin-bottom: 6px;
-}
-.section-desc {
-  font-size: 15px;
-  color: var(--muted);
-  margin-bottom: 20px;
-}
-.categories {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-}
-.category, .portal-card, .sponsors {
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 23px;
-}
-.category {
-  box-shadow: var(--shadow);
-  position: relative;
-  overflow: hidden;
-}
-.category::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: var(--gold);
-}
-.category-number {
-  width: 38px;
-  height: 38px;
-  border-radius: 9px;
-  background: var(--gold-light);
-  color: var(--navy);
-  display: grid;
-  place-items: center;
-  font-size: 14px;
-  font-weight: 800;
-  margin-bottom: 14px;
-}
-.category h3, .portal-card h3 {
-  color: var(--navy);
-  font-size: 19px;
-  margin-bottom: 5px;
-}
-.category p, .portal-card p {
-  color: var(--muted);
-  font-size: 14px;
-}
-.portal-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-.portal-card p { margin-bottom: 14px; }
-.sponsor-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 10px;
-  margin-top: 16px;
-}
-.slot {
-  min-height: 66px;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  border: 1px dashed #cbd5e1;
-  border-radius: 8px;
-  background: #f8fafc;
-  color: #718096;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 8px;
-}
-.footer {
-  background: var(--navy);
-  color: #cbd5e1;
-  padding: 25px 0;
-}
-.footer-inner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  font-size: 13px;
-}
-.footer strong { color: var(--gold); }
-.footer small { display: block; color: #a9b8cc; }
-.popup {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: rgba(4,12,26,.76);
-  padding: 18px;
-  overflow-y: auto;
-}
-.box {
-  background: var(--white);
-  color: var(--ink);
-  max-width: 500px;
-  margin: 22px auto;
-  border-radius: 18px;
-  padding: 26px;
-  box-shadow: 0 24px 70px rgba(0,0,0,.25);
-}
-.modal-heading {
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 15px;
-  margin-bottom: 18px;
-}
-.box h3 {
-  font-size: 24px;
-  color: var(--navy);
-  line-height: 1.3;
-}
-.box p {
-  font-size: 14px;
-  color: var(--muted);
-  margin-top: 6px;
-}
-.box label {
-  display: block;
-  margin-top: 13px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--navy);
-}
-.box input, .box select {
-  display: block;
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  background: #fff;
-  color: var(--ink);
-  margin-top: 5px;
-  font-size: 16px;
-}
-.submit, .close {
-  display: block;
-  width: 100%;
-  border-radius: 9px;
-  padding: 13px;
-  margin-top: 18px;
-  font-weight: 700;
-}
-.submit {
-  background: var(--navy);
-  color: var(--white);
-  border: none;
-}
-.close {
-  background: var(--paper);
-  color: var(--navy);
-  border: 1px solid var(--line);
-  margin-top: 9px;
-}
-.pay {
-  background: #faf6eb;
-  border: 1px solid #e5d4aa;
-  border-left: 4px solid var(--gold);
-  border-radius: 9px;
-  padding: 15px;
-  margin-top: 16px;
-  color: var(--navy);
-}
-.pay-label {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1.3px;
-  text-transform: uppercase;
-  color: #806020;
-}
-.pay b {
-  display: block;
-  font-size: 23px;
-  letter-spacing: 1px;
-}
-.pay small {
-  display: block;
-  font-size: 13px;
-  color: #665b42;
-}
-.result {
-  margin-top: 16px;
-  padding: 14px;
-  border-radius: 9px;
-  overflow-wrap: anywhere;
-}
-.result.success { background: #dcfae6; color: #166534; }
-.result.error { background: #fee2e2; color: #991b1b; }
-.result b { display: block; margin-bottom: 5px; }
-.result-code {
-  font-weight: 700;
-  margin: 8px 0;
-  user-select: all;
-}
-@media (max-width: 700px) {
-  .nav { min-height: 68px; flex-wrap: wrap; padding: 12px 0; }
-  .brand-name { font-size: 19px; }
-  .nav-actions { width: 100%; }
-  .nav-btn { flex: 1; }
-  .hero-inner { padding: 36px 0; }
-  .hero-actions { flex-direction: column; }
-  .hero-actions .btn { width: 100%; }
-  .categories, .portal-grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-  .category { padding: 18px; }
-  .category-number { margin-bottom: 9px; }
-  .sponsor-grid { grid-template-columns: repeat(2, 1fr); }
-  .main { padding: 26px 0; }
-  .box { padding: 19px; margin: 8px auto; }
-  .popup { padding: 10px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 
@@ -447,12 +118,8 @@ select:focus-visible {
       </div>
     </div>
     <div class="nav-actions">
-      <button class="nav-btn" onclick="openPop('reg')">
-        Register
-      </button>
-      <button class="nav-btn" onclick="openPop('live')">
-        Updates
-      </button>
+      <button class="nav-btn" onclick="openPop('reg')">Register</button>
+      <button class="nav-btn" onclick="openPop('live')">Updates</button>
     </div>
   </div>
 </header>
@@ -460,21 +127,17 @@ select:focus-visible {
 <section class="hero">
   <div class="container hero-inner">
     <div class="eyebrow">Akwa Ibom State · 2027</div>
-
     <h1>Inter-School<br><span>Challenge 2027</span></h1>
-
     <p class="hero-description">
       An academic competition celebrating knowledge,
       excellence and intellectual achievement among
       primary and secondary school students.
     </p>
-
     <div class="hero-meta">
       <span>Akwa Ibom State</span>
       <span>3 Competition Categories</span>
       <span>₦2,000 Registration</span>
     </div>
-
     <div class="hero-actions">
       <button class="btn btn-gold" onclick="openPop('reg')">
         Register for Championship →
@@ -490,10 +153,7 @@ select:focus-visible {
   <section class="section">
     <div class="section-label">Competition Structure</div>
     <h2 class="section-title">Competition Categories</h2>
-    <p class="section-desc">
-      Select the appropriate category during registration.
-    </p>
-
+    <p class="section-desc">Select the appropriate category during registration.</p>
     <div class="categories">
       <article class="category">
         <div class="category-number">01</div>
@@ -516,31 +176,17 @@ select:focus-visible {
   <section class="section">
     <div class="section-label">Competition Portal</div>
     <h2 class="section-title">Participant Portal</h2>
-    <p class="section-desc">
-      Register students using an administrator-issued PIN.
-    </p>
-
+    <p class="section-desc">Register students using an administrator-issued PIN.</p>
     <div class="portal-grid">
       <article class="portal-card">
         <h3>School / Student Registration</h3>
-        <p>
-          Verify your registration PIN, complete the form
-          and receive a unique registration code.
-        </p>
-        <button class="btn btn-navy full" onclick="openPop('reg')">
-          Register Student
-        </button>
+        <p>Verify your registration PIN, complete the form and receive a unique registration code.</p>
+        <button class="btn btn-navy full" onclick="openPop('reg')">Register Student</button>
       </article>
-
       <article class="portal-card">
         <h3>Championship Updates</h3>
-        <p>
-          Check registration instructions and
-          competition announcements.
-        </p>
-        <button class="btn btn-light full" onclick="openPop('live')">
-          View Updates
-        </button>
+        <p>Check registration instructions and competition announcements.</p>
+        <button class="btn btn-light full" onclick="openPop('live')">View Updates</button>
       </article>
     </div>
   </section>
@@ -548,50 +194,32 @@ select:focus-visible {
   <section class="section sponsors">
     <div class="section-label">Partnership</div>
     <h2 class="section-title">Sponsors &amp; Partners</h2>
-    <p class="section-desc">
-      Reserved spaces for championship sponsors
-      and institutional partners.
-    </p>
-
+    <p class="section-desc">Reserved spaces for championship sponsors and institutional partners.</p>
     <div class="sponsor-grid">
-      <div class="slot">Sponsor 01</div>
-      <div class="slot">Sponsor 02</div>
-      <div class="slot">Sponsor 03</div>
-      <div class="slot">Sponsor 04</div>
-      <div class="slot">Sponsor 05</div>
-      <div class="slot">Sponsor 06</div>
-      <div class="slot">Sponsor 07</div>
-      <div class="slot">Sponsor 08</div>
-      <div class="slot">Sponsor 09</div>
-      <div class="slot">Sponsor 10</div>
+      <div class="slot">Sponsor 01</div><div class="slot">Sponsor 02</div>
+      <div class="slot">Sponsor 03</div><div class="slot">Sponsor 04</div>
+      <div class="slot">Sponsor 05</div><div class="slot">Sponsor 06</div>
+      <div class="slot">Sponsor 07</div><div class="slot">Sponsor 08</div>
+      <div class="slot">Sponsor 09</div><div class="slot">Sponsor 10</div>
     </div>
   </section>
 </main>
 
 <footer class="footer">
   <div class="container footer-inner">
-    <div>
-      <strong>QuizoraHybrid</strong>
-      <small>Inter-School Challenge 2027</small>
-    </div>
-    <div>
-      Powered by <strong>Mr. B</strong>
-      <small>The Innovation Oracle</small>
-    </div>
+    <div><strong>QuizoraHybrid</strong><small>Inter-School Challenge 2027</small></div>
+    <div>Powered by <strong>Mr. B</strong><small>The Innovation Oracle</small></div>
   </div>
 </footer>
 
 <!-- REGISTRATION MODAL -->
-<div class="popup" id="reg"
-  role="dialog" aria-modal="true" aria-labelledby="regTitle">
-
+<div class="popup" id="reg" role="dialog" aria-modal="true" aria-labelledby="regTitle">
   <div class="box">
     <div class="modal-heading">
       <h3 id="regTitle">Championship Registration</h3>
       <p>Verify your PIN to unlock the registration form.</p>
     </div>
 
-    <!-- STAGE 1: PAYMENT AND PIN -->
     <div id="pinStage">
       <div class="pay">
         <div class="pay-label">Registration Payment · OPay</div>
@@ -602,25 +230,21 @@ select:focus-visible {
           No additional registration fee.
         </small>
       </div>
-
       <p style="margin-top:14px">
         After payment, contact the championship administrator
         for your unique, one-use registration PIN.
       </p>
-
       <form id="pinForm">
         <label for="rPin">Registration PIN</label>
         <input id="rPin" placeholder="Enter your PIN"
           autocomplete="off" autocapitalize="characters"
           maxlength="100" required>
-
         <button class="submit" id="verifyButton" type="submit">
           Verify PIN &amp; Continue
         </button>
       </form>
     </div>
 
-    <!-- STAGE 2: STUDENT DETAILS -->
     <form id="registrationForm" hidden>
       <p>PIN verified. Complete the student's details.</p>
 
@@ -631,6 +255,12 @@ select:focus-visible {
       <label for="rName">Student Full Name</label>
       <input id="rName" placeholder="Enter student full name"
         maxlength="200" required>
+
+      <label for="rPhone">Student Phone Number</label>
+      <input id="rPhone" type="tel"
+        placeholder="Enter phone number"
+        autocomplete="tel" inputmode="tel"
+        maxlength="25" required>
 
       <label for="rCat">Competition Category</label>
       <select id="rCat" required>
@@ -648,42 +278,24 @@ select:focus-visible {
     <div id="registrationResult" class="result"
       role="status" aria-live="polite" hidden></div>
 
-    <button class="close" type="button" onclick="closePop()">
-      Close
-    </button>
+    <button class="close" type="button" onclick="closePop()">Close</button>
   </div>
 </div>
 
 <!-- CHAMPIONSHIP UPDATES -->
-<div class="popup" id="live"
-  role="dialog" aria-modal="true" aria-labelledby="liveTitle">
-
+<div class="popup" id="live" role="dialog" aria-modal="true" aria-labelledby="liveTitle">
   <div class="box">
     <div class="modal-heading">
       <h3 id="liveTitle">Championship Updates</h3>
       <p>Inter-School Challenge 2027</p>
     </div>
-
     <div class="pay">
       <div class="pay-label">Registration Information</div>
-      <p>
-        Registration is open for primary,
-        junior secondary and senior secondary students.
-      </p>
-      <p>
-        Registration costs ₦2,000 per student.
-        Each student requires a unique registration PIN
-        issued by the administrator after payment confirmation.
-      </p>
-      <p>
-        Save your registration code after submitting
-        the completed registration form.
-      </p>
+      <p>Registration is open for primary, junior secondary and senior secondary students.</p>
+      <p>Registration costs ₦2,000 per student. Each student requires a unique registration PIN issued by the administrator after payment confirmation.</p>
+      <p>Save your registration code after submitting the completed registration form.</p>
     </div>
-
-    <button class="close" type="button" onclick="closePop()">
-      Close
-    </button>
+    <button class="close" type="button" onclick="closePop()">Close</button>
   </div>
 </div>
 
@@ -731,7 +343,7 @@ document.addEventListener("keydown", function(e) {
   if (e.key === "Escape") closePop();
 });
 
-function showResult(type, heading, message, code) {
+function showResult(type, heading, message, code, formNumber) {
   resultBox.className = "result " + type;
   resultBox.hidden = false;
   resultBox.replaceChildren();
@@ -744,20 +356,27 @@ function showResult(type, heading, message, code) {
   description.textContent = message;
   resultBox.appendChild(description);
 
+  if (formNumber) {
+    const formBox = document.createElement("div");
+    formBox.className = "result-code";
+    formBox.textContent = "Form Number: " + formNumber;
+    resultBox.appendChild(formBox);
+  }
+
   if (code) {
     const codeBox = document.createElement("div");
     codeBox.className = "result-code";
-    codeBox.textContent = code;
+    codeBox.textContent = "Registration Code: " + code;
     resultBox.appendChild(codeBox);
   }
 
-  resultBox.scrollIntoView({ block: "nearest" });
+  resultBox.scrollIntoView({block:"nearest"});
 }
 
 async function sendRequest(payload) {
   const response = await fetch("/api/challenge/register", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {"Content-Type":"application/json"},
     body: JSON.stringify(payload)
   });
 
@@ -785,19 +404,19 @@ pinForm.addEventListener("submit", async function(event) {
   resultBox.hidden = true;
 
   try {
-    await sendRequest({ action: "verify", pin: pin });
+    await sendRequest({action:"verify",pin:pin});
 
     verifiedPin = pin;
     document.getElementById("pinStage").hidden = true;
     registrationForm.hidden = false;
 
-    showResult("success", "PIN verified",
+    showResult("success","PIN verified",
       "You may now complete the registration form.");
 
     document.getElementById("rSchool").focus();
 
-  } catch (error) {
-    showResult("error", "PIN verification failed",
+  } catch(error) {
+    showResult("error","PIN verification failed",
       error.message || "Please try again.");
   } finally {
     busy = false;
@@ -813,11 +432,19 @@ registrationForm.addEventListener("submit", async function(event) {
 
   const school = val("rSchool");
   const student = val("rName");
+  const phone = val("rPhone");
   const category = val("rCat");
 
-  if (!school || !student || !category) {
-    showResult("error", "Missing details",
+  if (!school || !student || !phone || !category) {
+    showResult("error","Missing details",
       "Please complete all registration fields.");
+    return;
+  }
+
+  const digits = phone.replace(/\D/g,"");
+  if (digits.length < 7 || digits.length > 15) {
+    showResult("error","Invalid phone number",
+      "Please enter a valid phone number.");
     return;
   }
 
@@ -829,11 +456,12 @@ registrationForm.addEventListener("submit", async function(event) {
 
   try {
     const result = await sendRequest({
-      action: "submit",
-      pin: verifiedPin,
-      school: school,
-      student_name: student,
-      category: category
+      action:"submit",
+      pin:verifiedPin,
+      school:school,
+      student_name:student,
+      phone:phone,
+      category:category
     });
 
     if (!result.registration_code) {
@@ -844,14 +472,18 @@ registrationForm.addEventListener("submit", async function(event) {
     verifiedPin = "";
     registrationForm.hidden = true;
 
-    showResult("success", "Registration successful",
-      "Payment approved. Save this registration code for your records:",
-      result.registration_code);
+    showResult(
+      "success",
+      "Registration successful",
+      "Payment approved. Save these details for your records:",
+      result.registration_code,
+      result.form_number
+    );
 
-  } catch (error) {
-    showResult("error", "Registration not confirmed",
-      "Please contact the administrator before submitting again " +
-      "if your connection failed. " + error.message);
+  } catch(error) {
+    showResult("error","Registration not confirmed",
+      "Please contact the administrator before submitting again if your connection failed. " +
+      error.message);
   } finally {
     busy = false;
     button.disabled = completed;
