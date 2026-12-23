@@ -1,5 +1,6 @@
 
 const { neon } = require("@neondatabase/serverless");
+const crypto = require("crypto");
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
@@ -52,6 +53,7 @@ module.exports = async function handler(req, res) {
     if (action === "submit") {
       const school = String(b.school || b.school_name || "").trim();
       const student = String(b.student_name || b.student || "").trim();
+      const phone = String(b.phone || "").trim();
       const category = String(b.category || "").trim();
 
       const categories = [
@@ -60,18 +62,29 @@ module.exports = async function handler(req, res) {
         "Senior Secondary"
       ];
 
-      if (!school || !student || !categories.includes(category)) {
+      const phoneDigits = phone.replace(/\D/g, "");
+
+      if (!school || !student || !phone || !categories.includes(category)) {
         return fail("Complete all registration details.");
+      }
+
+      if (phone.length > 25 || phoneDigits.length < 7 ||
+          phoneDigits.length > 15) {
+        return fail("Enter a valid phone number.");
       }
 
       const code = "QH-" +
         crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
 
+      const formNumber = "QH-2027-" +
+        crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
+
       const result = await sql`
         WITH claimed AS (
           UPDATE challenge_pins
           SET status = 'Used',
-              used_at = NOW()
+              used_at = NOW(),
+              phone = ${phone}
           WHERE pin = ${pin}
             AND status = 'Unused'
           RETURNING id, pin
@@ -79,17 +92,23 @@ module.exports = async function handler(req, res) {
         inserted AS (
           INSERT INTO challenge_registrations (
             registration_code,
+            form_number,
             school_name,
             student_name,
             category,
+            phone,
+            pin,
             amount,
             payment_status
           )
           SELECT
             ${code},
+            ${formNumber},
             ${school},
             ${student},
             ${category},
+            ${phone},
+            ${pin},
             2000,
             'approved'
           FROM claimed
@@ -113,6 +132,7 @@ module.exports = async function handler(req, res) {
         ok: true,
         success: true,
         registration_code: code,
+        form_number: formNumber,
         message: "Registration successful."
       });
     }
